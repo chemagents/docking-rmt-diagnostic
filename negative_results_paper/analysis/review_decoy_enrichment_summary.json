@@ -1,0 +1,86 @@
+{
+  "n_targets": 9,
+  "per_target": {
+    "1m2z": {
+      "gene": "NR3C1 (GR)",
+      "n_active": 17,
+      "n_decoy": 50,
+      "roc_auc": 0.7188235294117646,
+      "EF1pct": 0.0,
+      "EF5pct": 1.3137254901960782
+    },
+    "1pbq": {
+      "gene": "GRIN1 (NMDA)",
+      "n_active": 25,
+      "n_decoy": 75,
+      "roc_auc": 0.6253333333333333,
+      "EF1pct": 0.0,
+      "EF5pct": 0.8
+    },
+    "1xoq": {
+      "gene": "PDE4D",
+      "n_active": 24,
+      "n_decoy": 66,
+      "roc_auc": 0.7929292929292928,
+      "EF1pct": 3.75,
+      "EF5pct": 2.8125
+    },
+    "2rh1": {
+      "gene": "ADRB2 (beta2)",
+      "n_active": 5,
+      "n_decoy": 70,
+      "roc_auc": 0.7457142857142858,
+      "EF1pct": 0.0,
+      "EF5pct": 3.75
+    },
+    "2vt4": {
+      "gene": "ADRB1 (beta1)",
+      "n_active": 15,
+      "n_decoy": 71,
+      "roc_auc": 0.4812206572769953,
+      "EF1pct": 0.0,
+      "EF5pct": 0.0
+    },
+    "2ydo": {
+      "gene": "ADORA2A (A2A)",
+      "n_active": 24,
+      "n_decoy": 71,
+      "roc_auc": 0.6326291079812207,
+      "EF1pct": 0.0,
+      "EF5pct": 2.375
+    },
+    "3b66": {
+      "gene": "AR (androgen)",
+      "n_active": 24,
+      "n_decoy": 75,
+      "roc_auc": 0.7191666666666666,
+      "EF1pct": 4.125,
+      "EF5pct": 1.6500000000000001
+    },
+    "3ln1": {
+      "gene": "PTGS2 (COX-2)",
+      "n_active": 20,
+      "n_decoy": 57,
+      "roc_auc": 0.7714912280701754,
+      "EF1pct": 0.0,
+      "EF5pct": 0.9625000000000001
+    },
+    "4djh": {
+      "gene": "OPRK1 (kappa-opioid)",
+      "n_active": 10,
+      "n_decoy": 33,
+      "roc_auc": 0.43636363636363634,
+      "EF1pct": 0.0,
+      "EF5pct": 0.0
+    }
+  },
+  "median_roc_auc": 0.7188235294117646,
+  "mean_roc_auc": 0.6581857486385967,
+  "auc_range": [
+    0.43636363636363634,
+    0.7929292929292928
+  ],
+  "median_EF1pct": 0.0,
+  "median_EF5pct": 1.3137254901960782,
+  "note": "property-matched (MW+/-25, logP+/-0.6) topologically-dissimilar decoys; subset of panel targets whose decoy docking completed."
+}

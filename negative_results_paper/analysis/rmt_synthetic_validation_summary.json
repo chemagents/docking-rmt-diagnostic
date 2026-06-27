@@ -1,0 +1,163 @@
+{
+  "config": {
+    "N": 2000,
+    "P": 44,
+    "nrep": 50,
+    "nrep_fpr": 250,
+    "nrep_pow": 80,
+    "nrep_cov": 200,
+    "nperm": 150,
+    "nboot": 300,
+    "nmc_cov": 300,
+    "snrs": [
+      0.0,
+      0.05,
+      0.1,
+      0.15,
+      0.2,
+      0.3,
+      0.45,
+      0.65,
+      0.9
+    ]
+  },
+  "smoke": false,
+  "A_rank_recovery": {
+    "k=0": {
+      "eff_mean": 43.06854832576375,
+      "eff_sd": 0.04119725476328982,
+      "nmodes_mean": 0.1,
+      "nmodes_sd": 0.3605551275463989
+    },
+    "k=1": {
+      "eff_mean": 11.750456734435286,
+      "eff_sd": 3.2302820079439436,
+      "nmodes_mean": 1.0,
+      "nmodes_sd": 0.0
+    },
+    "k=2": {
+      "eff_mean": 9.139015190043827,
+      "eff_sd": 1.7022659508350144,
+      "nmodes_mean": 2.0,
+      "nmodes_sd": 0.0
+    },
+    "k=4": {
+      "eff_mean": 9.534934413761325,
+      "eff_sd": 0.9716902642930737,
+      "nmodes_mean": 4.0,
+      "nmodes_sd": 0.0
+    },
+    "k=8": {
+      "eff_mean": 13.38158533427602,
+      "eff_sd": 0.6963875391783441,
+      "nmodes_mean": 7.98,
+      "nmodes_sd": 0.13999999999999999
+    },
+    "confounder_only": {
+      "eff_mean": 1.4230600389417853,
+      "eff_sd": 0.0413459740964578,
+      "nmodes_mean": 1.0,
+      "nmodes_sd": 0.0,
+      "P": 44,
+      "note": "k_factor=0 + one strong confounder; must be ~1, not P"
+    }
+  },
+  "B_false_positive": {
+    "Gaussian": {
+      "FPR_MP": 0.04,
+      "FPR_PA": 0.04
+    },
+    "heavy-tail t3": {
+      "FPR_MP": 0.076,
+      "FPR_PA": 0.044
+    },
+    "clip>0->0": {
+      "FPR_MP": 0.068,
+      "FPR_PA": 0.068
+    },
+    "unequal scale": {
+      "FPR_MP": 0.04,
+      "FPR_PA": 0.04
+    },
+    "t3 + clip": {
+      "FPR_MP": 0.148,
+      "FPR_PA": 0.08
+    }
+  },
+  "C_power": {
+    "N=300": {
+      "snr": [
+        0.0,
+        0.05,
+        0.1,
+        0.15,
+        0.2,
+        0.3,
+        0.45,
+        0.65,
+        0.9
+      ],
+      "power": [
+        0.05,
+        0.05,
+        0.0375,
+        0.1375,
+        0.3875,
+        0.9875,
+        0.9875,
+        0.9875,
+        1.0
+      ]
+    },
+    "N=1500": {
+      "snr": [
+        0.0,
+        0.05,
+        0.1,
+        0.15,
+        0.2,
+        0.3,
+        0.45,
+        0.65,
+        0.9
+      ],
+      "power": [
+        0.0375,
+        0.025,
+        0.1,
+        0.75,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ]
+    }
+  },
+  "D_coverage": {
+    "regime": "confounder-dominated (matches real docking panel)",
+    "molecules_per_cluster": 20,
+    "N": 2000,
+    "target_eff_rank_iid_finiteN": 1.6769123007004252,
+    "target_eff_rank_clustered_finiteN": 1.6822032853741775,
+    "population_eff_rank_largeN": 1.819184847849093,
+    "finite_N_bias_iid": 0.14227254714866788,
+    "true_sd_iid": 0.07788333361774324,
+    "true_sd_clustered": 0.10680708009138729,
+    "iid_naive": {
+      "boot_sd": 0.022448856981883657,
+      "captured_frac": 0.28823698138120524,
+      "coverage": 0.425
+    },
+    "clustered_naive": {
+      "boot_sd": 0.022969508674684808,
+      "captured_frac": 0.215056049234109,
+      "coverage": 0.305
+    },
+    "clustered_cluster": {
+      "boot_sd": 0.08556127314040501,
+      "captured_frac": 0.8010824101473073,
+      "coverage": 0.845
+    }
+  }
+}

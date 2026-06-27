@@ -1,0 +1,15 @@
+{
+  "n_compounds": 48,
+  "n_targets": 43,
+  "median_per_target_corr": 0.71,
+  "median_corr_ci95": [
+    0.61,
+    0.8
+  ],
+  "frac_targets_corr_gt_0.5": 0.93,
+  "range": [
+    0.01,
+    0.84
+  ],
+  "caveat": "48-compound robustness check; the AD4 panel effective dimension is not reliably estimable (N<P) and is not quoted. A broad 'collapse is a property of additive scoring in general' claim would need a larger, full-spectrum AD4 matrix."
+}

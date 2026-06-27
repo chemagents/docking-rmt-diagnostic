@@ -1,0 +1,21 @@
+{
+  "clean_stats": {
+    "n_finite": 37,
+    "median_rmsd": 0.998895,
+    "mean_rmsd": 2.1217824054054057,
+    "frac_below_2A": 0.6216216216216216,
+    "frac_below_3A": 0.8378378378378378,
+    "n_obrms_failed_inf": 3,
+    "n_no_ligand_or_dl_fail": 7
+  },
+  "collapse_link": {
+    "n_targets": 37,
+    "corr_RMSD_vs_PC1loading": 0.13086770981507823,
+    "p_RMSD_vs_PC1loading": 0.4400881610639513,
+    "corr_RMSD_vs_specificity": -0.13086770981507823,
+    "p_RMSD_vs_specificity": 0.4400881610639513,
+    "well_redocked_targets_below_1.5A_mean_PC1loading": 0.14922137050617879,
+    "poorly_redocked_above_3A_mean_PC1loading": 0.16078384938546494
+  },
+  "interpretation": "Redocking is genuine (median 1.00 A, 62% <2A), yet per-target RMSD is UNRELATED to the target's general-axis loading (Spearman +0.13, p=0.44) or to its specificity (Spearman -0.13, p=0.44). Accurately-redocked targets lie on the same general-binding axis as poorly-redocked ones, so the rank-two collapse is NOT an artefact of docking inaccuracy."
+}

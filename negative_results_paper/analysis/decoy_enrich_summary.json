@@ -1,0 +1,528 @@
+{
+  "n_targets": 40,
+  "median_roc_auc": 0.692,
+  "median_EF5pct": 2.2,
+  "per_target": {
+    "1m2z": {
+      "gene": "GR",
+      "n_active": 21,
+      "n_decoy": 67,
+      "roc_auc": 0.773,
+      "auc_ci95": [
+        0.654,
+        0.885
+      ],
+      "EF1pct": 4.19,
+      "EF5pct": 2.1,
+      "BEDROC20": 0.006
+    },
+    "1pbq": {
+      "gene": "1pbq",
+      "n_active": 25,
+      "n_decoy": 75,
+      "roc_auc": 0.625,
+      "auc_ci95": [
+        0.491,
+        0.749
+      ],
+      "EF1pct": 0.0,
+      "EF5pct": 0.8,
+      "BEDROC20": 0.003
+    },
+    "1xoq": {
+      "gene": "1xoq",
+      "n_active": 24,
+      "n_decoy": 68,
+      "roc_auc": 0.795,
+      "auc_ci95": [
+        0.686,
+        0.899
+      ],
+      "EF1pct": 3.83,
+      "EF5pct": 3.07,
+      "BEDROC20": 0.008
+    },
+    "2vt4": {
+      "gene": "2vt4",
+      "n_active": 15,
+      "n_decoy": 71,
+      "roc_auc": 0.481,
+      "auc_ci95": [
+        0.33,
+        0.63
+      ],
+      "EF1pct": 0.0,
+      "EF5pct": 0.0,
+      "BEDROC20": 0.0
+    },
+    "2ydo": {
+      "gene": "2ydo",
+      "n_active": 24,
+      "n_decoy": 71,
+      "roc_auc": 0.633,
+      "auc_ci95": [
+        0.511,
+        0.746
+      ],
+      "EF1pct": 0.0,
+      "EF5pct": 2.38,
+      "BEDROC20": 0.005
+    },
+    "2z5x": {
+      "gene": "2z5x",
+      "n_active": 25,
+      "n_decoy": 73,
+      "roc_auc": 0.744,
+      "auc_ci95": [
+        0.617,
+        0.849
+      ],
+      "EF1pct": 0.0,
+      "EF5pct": 3.14,
+      "BEDROC20": 0.006
+    },
+    "3b66": {
+      "gene": "3b66",
+      "n_active": 24,
+      "n_decoy": 74,
+      "roc_auc": 0.715,
+      "auc_ci95": [
+        0.588,
+        0.826
+      ],
+      "EF1pct": 4.08,
+      "EF5pct": 1.63,
+      "BEDROC20": 0.006
+    },
+    "3kk6": {
+      "gene": "3kk6",
+      "n_active": 24,
+      "n_decoy": 74,
+      "roc_auc": 0.458,
+      "auc_ci95": [
+        0.34,
+        0.573
+      ],
+      "EF1pct": 0.0,
+      "EF5pct": 0.0,
+      "BEDROC20": 0.001
+    },
+    "3ln1": {
+      "gene": "3ln1",
+      "n_active": 24,
+      "n_decoy": 72,
+      "roc_auc": 0.745,
+      "auc_ci95": [
+        0.616,
+        0.865
+      ],
+      "EF1pct": 0.0,
+      "EF5pct": 0.8,
+      "BEDROC20": 0.004
+    },
+    "3rze": {
+      "gene": "H1",
+      "n_active": 23,
+      "n_decoy": 72,
+      "roc_auc": 0.638,
+      "auc_ci95": [
+        0.504,
+        0.755
+      ],
+      "EF1pct": 0.0,
+      "EF5pct": 1.65,
+      "BEDROC20": 0.004
+    },
+    "4djh": {
+      "gene": "4djh",
+      "n_active": 21,
+      "n_decoy": 71,
+      "roc_auc": 0.474,
+      "auc_ci95": [
+        0.349,
+        0.595
+      ],
+      "EF1pct": 0.0,
+      "EF5pct": 0.0,
+      "BEDROC20": 0.001
+    },
+    "4ey7": {
+      "gene": "AChE",
+      "n_active": 25,
+      "n_decoy": 74,
+      "roc_auc": 0.691,
+      "auc_ci95": [
+        0.55,
+        0.82
+      ],
+      "EF1pct": 0.0,
+      "EF5pct": 2.38,
+      "BEDROC20": 0.007
+    },
+    "4iar": {
+      "gene": "5-HT1B",
+      "n_active": 25,
+      "n_decoy": 74,
+      "roc_auc": 0.777,
+      "auc_ci95": [
+        0.658,
+        0.878
+      ],
+      "EF1pct": 3.96,
+      "EF5pct": 3.96,
+      "BEDROC20": 0.008
+    },
+    "4n6h": {
+      "gene": "4n6h",
+      "n_active": 24,
+      "n_decoy": 68,
+      "roc_auc": 0.865,
+      "auc_ci95": [
+        0.774,
+        0.941
+      ],
+      "EF1pct": 3.83,
+      "EF5pct": 3.07,
+      "BEDROC20": 0.009
+    },
+    "5cxv": {
+      "gene": "5cxv",
+      "n_active": 20,
+      "n_decoy": 72,
+      "roc_auc": 0.881,
+      "auc_ci95": [
+        0.791,
+        0.951
+      ],
+      "EF1pct": 4.6,
+      "EF5pct": 3.68,
+      "BEDROC20": 0.009
+    },
+    "5i71": {
+      "gene": "5i71",
+      "n_active": 24,
+      "n_decoy": 74,
+      "roc_auc": 0.332,
+      "auc_ci95": [
+        0.218,
+        0.451
+      ],
+      "EF1pct": 0.0,
+      "EF5pct": 0.0,
+      "BEDROC20": 0.0
+    },
+    "5tvn": {
+      "gene": "5tvn",
+      "n_active": 20,
+      "n_decoy": 75,
+      "roc_auc": 0.693,
+      "auc_ci95": [
+        0.544,
+        0.823
+      ],
+      "EF1pct": 0.0,
+      "EF5pct": 0.95,
+      "BEDROC20": 0.003
+    },
+    "5u09": {
+      "gene": "5u09",
+      "n_active": 25,
+      "n_decoy": 68,
+      "roc_auc": 0.839,
+      "auc_ci95": [
+        0.746,
+        0.918
+      ],
+      "EF1pct": 3.72,
+      "EF5pct": 2.98,
+      "BEDROC20": 0.008
+    },
+    "5va1": {
+      "gene": "5va1",
+      "n_active": 24,
+      "n_decoy": 71,
+      "roc_auc": 0.81,
+      "auc_ci95": [
+        0.707,
+        0.901
+      ],
+      "EF1pct": 3.96,
+      "EF5pct": 2.38,
+      "BEDROC20": 0.008
+    },
+    "6cm4": {
+      "gene": "D2",
+      "n_active": 18,
+      "n_decoy": 72,
+      "roc_auc": 0.638,
+      "auc_ci95": [
+        0.465,
+        0.799
+      ],
+      "EF1pct": 5.0,
+      "EF5pct": 2.5,
+      "BEDROC20": 0.005
+    },
+    "6kpf": {
+      "gene": "6kpf",
+      "n_active": 25,
+      "n_decoy": 73,
+      "roc_auc": 0.804,
+      "auc_ci95": [
+        0.71,
+        0.896
+      ],
+      "EF1pct": 3.92,
+      "EF5pct": 3.14,
+      "BEDROC20": 0.007
+    },
+    "6kux": {
+      "gene": "6kux",
+      "n_active": 25,
+      "n_decoy": 73,
+      "roc_auc": 0.679,
+      "auc_ci95": [
+        0.537,
+        0.809
+      ],
+      "EF1pct": 3.92,
+      "EF5pct": 3.92,
+      "BEDROC20": 0.009
+    },
+    "6lqa": {
+      "gene": "6lqa",
+      "n_active": 24,
+      "n_decoy": 73,
+      "roc_auc": 0.695,
+      "auc_ci95": [
+        0.573,
+        0.814
+      ],
+      "EF1pct": 0.0,
+      "EF5pct": 1.62,
+      "BEDROC20": 0.004
+    },
+    "6pdj": {
+      "gene": "6pdj",
+      "n_active": 23,
+      "n_decoy": 68,
+      "roc_auc": 0.692,
+      "auc_ci95": [
+        0.543,
+        0.833
+      ],
+      "EF1pct": 3.96,
+      "EF5pct": 3.96,
+      "BEDROC20": 0.01
+    },
+    "6x3x": {
+      "gene": "6x3x",
+      "n_active": 25,
+      "n_decoy": 75,
+      "roc_auc": 0.827,
+      "auc_ci95": [
+        0.73,
+        0.911
+      ],
+      "EF1pct": 4.0,
+      "EF5pct": 3.2,
+      "BEDROC20": 0.007
+    },
+    "6y1z": {
+      "gene": "6y1z",
+      "n_active": 25,
+      "n_decoy": 75,
+      "roc_auc": 0.679,
+      "auc_ci95": [
+        0.567,
+        0.781
+      ],
+      "EF1pct": 0.0,
+      "EF5pct": 0.8,
+      "BEDROC20": 0.002
+    },
+    "7f8y": {
+      "gene": "7f8y",
+      "n_active": 25,
+      "n_decoy": 66,
+      "roc_auc": 0.872,
+      "auc_ci95": [
+        0.783,
+        0.945
+      ],
+      "EF1pct": 3.64,
+      "EF5pct": 2.91,
+      "BEDROC20": 0.008
+    },
+    "7kwe": {
+      "gene": "7kwe",
+      "n_active": 25,
+      "n_decoy": 74,
+      "roc_auc": 0.888,
+      "auc_ci95": [
+        0.818,
+        0.945
+      ],
+      "EF1pct": 3.96,
+      "EF5pct": 3.17,
+      "BEDROC20": 0.008
+    },
+    "7ljd": {
+      "gene": "7ljd",
+      "n_active": 21,
+      "n_decoy": 72,
+      "roc_auc": 0.46,
+      "auc_ci95": [
+        0.305,
+        0.617
+      ],
+      "EF1pct": 4.43,
+      "EF5pct": 2.66,
+      "BEDROC20": 0.005
+    },
+    "7wc9": {
+      "gene": "7wc9",
+      "n_active": 24,
+      "n_decoy": 75,
+      "roc_auc": 0.685,
+      "auc_ci95": [
+        0.563,
+        0.791
+      ],
+      "EF1pct": 4.12,
+      "EF5pct": 2.47,
+      "BEDROC20": 0.005
+    },
+    "7ym8": {
+      "gene": "7ym8",
+      "n_active": 25,
+      "n_decoy": 71,
+      "roc_auc": 0.826,
+      "auc_ci95": [
+        0.723,
+        0.912
+      ],
+      "EF1pct": 0.0,
+      "EF5pct": 2.3,
+      "BEDROC20": 0.006
+    },
+    "8e9y": {
+      "gene": "M3",
+      "n_active": 22,
+      "n_decoy": 69,
+      "roc_auc": 0.647,
+      "auc_ci95": [
+        0.526,
+        0.761
+      ],
+      "EF1pct": 0.0,
+      "EF5pct": 1.65,
+      "BEDROC20": 0.002
+    },
+    "8ef6": {
+      "gene": "8ef6",
+      "n_active": 25,
+      "n_decoy": 73,
+      "roc_auc": 0.743,
+      "auc_ci95": [
+        0.628,
+        0.847
+      ],
+      "EF1pct": 0.0,
+      "EF5pct": 0.78,
+      "BEDROC20": 0.003
+    },
+    "8fhs": {
+      "gene": "8fhs",
+      "n_active": 24,
+      "n_decoy": 68,
+      "roc_auc": 0.37,
+      "auc_ci95": [
+        0.243,
+        0.511
+      ],
+      "EF1pct": 0.0,
+      "EF5pct": 0.77,
+      "BEDROC20": 0.002
+    },
+    "8pjk": {
+      "gene": "8pjk",
+      "n_active": 25,
+      "n_decoy": 75,
+      "roc_auc": 0.787,
+      "auc_ci95": [
+        0.694,
+        0.867
+      ],
+      "EF1pct": 4.0,
+      "EF5pct": 2.4,
+      "BEDROC20": 0.005
+    },
+    "8st0": {
+      "gene": "8st0",
+      "n_active": 25,
+      "n_decoy": 75,
+      "roc_auc": 0.474,
+      "auc_ci95": [
+        0.37,
+        0.581
+      ],
+      "EF1pct": 0.0,
+      "EF5pct": 0.0,
+      "BEDROC20": 0.0
+    },
+    "8wty": {
+      "gene": "8wty",
+      "n_active": 15,
+      "n_decoy": 75,
+      "roc_auc": 0.44,
+      "auc_ci95": [
+        0.313,
+        0.568
+      ],
+      "EF1pct": 0.0,
+      "EF5pct": 0.0,
+      "BEDROC20": 0.0
+    },
+    "8xvk": {
+      "gene": "8xvk",
+      "n_active": 25,
+      "n_decoy": 69,
+      "roc_auc": 0.596,
+      "auc_ci95": [
+        0.476,
+        0.712
+      ],
+      "EF1pct": 3.76,
+      "EF5pct": 0.75,
+      "BEDROC20": 0.003
+    },
+    "8yn3": {
+      "gene": "8yn3",
+      "n_active": 17,
+      "n_decoy": 71,
+      "roc_auc": 0.681,
+      "auc_ci95": [
+        0.521,
+        0.826
+      ],
+      "EF1pct": 5.18,
+      "EF5pct": 1.29,
+      "BEDROC20": 0.005
+    },
+    "9eo4": {
+      "gene": "9eo4",
+      "n_active": 21,
+      "n_decoy": 73,
+      "roc_auc": 0.469,
+      "auc_ci95": [
+        0.341,
+        0.588
+      ],
+      "EF1pct": 0.0,
+      "EF5pct": 0.9,
+      "BEDROC20": 0.002
+    }
+  },
+  "interpretation": "Across 40 targets the docking protocol enriches known actives over property-matched decoys with median ROC-AUC 0.69 and median EF5%=2.2 -- modest, real retrieval (AUC>0.5) but far from the AUC~0.9 of a strong VS campaign; consistent with the weak per-target ranking reported elsewhere."
+}

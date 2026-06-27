@@ -1,0 +1,26 @@
+cff-version: 1.2.0
+message: "If you use this software or data, please cite the associated manuscript."
+title: "Random Matrix Diagnostics Reveal Low-Dimensional Antitarget Docking Profiles"
+abstract: >-
+  Reproducibility package for a random-matrix-theory (RMT) diagnostic showing
+  that docking-descriptor blocks (antitarget docking profiles) are low-rank and
+  structure-redundant. Includes analysis code, processed data, per-experiment
+  provenance artifacts, and the manuscript.
+type: software
+authors:
+  # NOTE: the manuscript author block is NOT finalized. Replace these
+  # placeholders with the final author list, affiliations, and ORCIDs before
+  # release / Zenodo deposition.
+  - name: "TBD"
+    affiliation: "TBD"
+repository-code: "https://github.com/chemagents/docking-rmt-diagnostic"
+license: MIT
+license-url: "https://opensource.org/licenses/MIT"
+keywords:
+  - random matrix theory
+  - molecular docking
+  - antitargets
+  - dimensionality
+  - cheminformatics
+version: "0.1.0"
+date-released: "2026-06-27"

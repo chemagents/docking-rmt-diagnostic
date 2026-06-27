@@ -1,0 +1,18 @@
+# build / scratch
+*.log
+*.flag
+*.aux
+*.out
+*.bak
+*.bak_*
+__pycache__/
+*.pyc
+catboost_info/
+.DS_Store
+
+# scratch render dir (not part of the package)
+**/figures_pub/
+
+# third-party / linked artifacts (DO NOT commit; see DOWNLOAD_MANIFEST.md)
+RFScore_v1_pdbbind2016.pickle
+dockstring-dataset.tsv

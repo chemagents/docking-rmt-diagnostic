@@ -1,0 +1,324 @@
+{
+  "B_pocket_specificity": {
+    "n_targets": 36,
+    "R2_specificity_on_pocket": 0.29545900393351376,
+    "coef": {
+      "volume": -0.1386498034332499,
+      "hydropathy": 0.01313647342788876,
+      "frac_polar": -0.02301887366517321,
+      "frac_charged": -0.013793012605615707,
+      "max_depth": -0.00508559479375536
+    },
+    "corr_specificity_vs": {
+      "volume": -0.5303349704852864,
+      "hydropathy": 0.020306782862212845,
+      "frac_polar": 0.06223133619893817,
+      "frac_charged": -0.0015633766179506505,
+      "max_depth": -0.23207165226111393
+    },
+    "most_specific_targets": [
+      {
+        "pdb": "4mqs",
+        "specificity": 0.9842427394114509,
+        "frac_polar": 0.38650306748466257,
+        "hydropathy": -0.2,
+        "volume": 245.38
+      },
+      {
+        "pdb": "8st0",
+        "specificity": 0.9645697448385482,
+        "frac_polar": 0.5658914728682171,
+        "hydropathy": -0.25,
+        "volume": 246.89
+      },
+      {
+        "pdb": "8e9y",
+        "specificity": 0.7609775826658611,
+        "frac_polar": 0.41935483870967744,
+        "hydropathy": -0.36,
+        "volume": 656.42
+      },
+      {
+        "pdb": "3b66",
+        "specificity": 0.7370521979804682,
+        "frac_polar": 0.43373493975903615,
+        "hydropathy": -0.56,
+        "volume": 469.15
+      },
+      {
+        "pdb": "3ln1",
+        "specificity": 0.6047793678716722,
+        "frac_polar": 0.48148148148148145,
+        "hydropathy": -0.35,
+        "volume": 683.64
+      },
+      {
+        "pdb": "3rze",
+        "specificity": 0.5569967987930201,
+        "frac_polar": 0.43859649122807015,
+        "hydropathy": 0.04,
+        "volume": 927.07
+      }
+    ],
+    "most_general_targets": [
+      {
+        "pdb": "4ey7",
+        "specificity": 0.09286938255414545,
+        "frac_polar": 0.47398843930635837,
+        "hydropathy": -0.28,
+        "volume": 601.56
+      },
+      {
+        "pdb": "8pjk",
+        "specificity": 0.10146072992346589,
+        "frac_polar": 0.4583333333333333,
+        "hydropathy": -0.43,
+        "volume": 721.66
+      },
+      {
+        "pdb": "6pdj",
+        "specificity": 0.10194165175507597,
+        "frac_polar": 0.4796747967479675,
+        "hydropathy": -0.35,
+        "volume": 543.46
+      },
+      {
+        "pdb": "2rh1",
+        "specificity": 0.10327112923484216,
+        "frac_polar": 0.4793388429752066,
+        "hydropathy": -0.3,
+        "volume": 1318.03
+      },
+      {
+        "pdb": "5tvn",
+        "specificity": 0.1041259002860524,
+        "frac_polar": 0.312,
+        "hydropathy": -0.42,
+        "volume": 765.72
+      },
+      {
+        "pdb": "6kux",
+        "specificity": 0.11153941929061473,
+        "frac_polar": 0.4108527131782946,
+        "hydropathy": -0.5,
+        "volume": 895.54
+      }
+    ]
+  },
+  "C_experimental_dimensions": {
+    "n_compounds": 212,
+    "n_targets": 22,
+    "components": [
+      {
+        "PC": 1,
+        "var_frac": 0.28235585935145996,
+        "top_targets": [
+          {
+            "pdb": "4mqs",
+            "gene": "CHRM2",
+            "class": "GPCR",
+            "loading": 0.3278168051473955
+          },
+          {
+            "pdb": "8e9y",
+            "gene": "CHRM3",
+            "class": "GPCR",
+            "loading": 0.31815027677799634
+          },
+          {
+            "pdb": "2vt4",
+            "gene": "ADRB1",
+            "class": "GPCR",
+            "loading": 0.29936392726998606
+          },
+          {
+            "pdb": "5cxv",
+            "gene": "CHRM1",
+            "class": "GPCR",
+            "loading": 0.29671511179714083
+          },
+          {
+            "pdb": "6kux",
+            "gene": "ADRA2A",
+            "class": "GPCR",
+            "loading": 0.28274598040899185
+          },
+          {
+            "pdb": "2rh1",
+            "gene": "ADRB2",
+            "class": "GPCR",
+            "loading": 0.26292470189685846
+          }
+        ]
+      },
+      {
+        "PC": 2,
+        "var_frac": 0.11083455477982904,
+        "top_targets": [
+          {
+            "pdb": "7wc9",
+            "gene": "HTR2A",
+            "class": "GPCR",
+            "loading": 0.45229272705119766
+          },
+          {
+            "pdb": "5tvn",
+            "gene": "HTR2B",
+            "class": "GPCR",
+            "loading": 0.3997021154841373
+          },
+          {
+            "pdb": "3rze",
+            "gene": "HRH1",
+            "class": "GPCR",
+            "loading": 0.31333874271726453
+          },
+          {
+            "pdb": "2rh1",
+            "gene": "ADRB2",
+            "class": "GPCR",
+            "loading": -0.30355414221199095
+          },
+          {
+            "pdb": "8wty",
+            "gene": "SLC6A2",
+            "class": "Transporter",
+            "loading": 0.2950604072961239
+          },
+          {
+            "pdb": "2vt4",
+            "gene": "ADRB1",
+            "class": "GPCR",
+            "loading": -0.2866210550036654
+          }
+        ]
+      },
+      {
+        "PC": 3,
+        "var_frac": 0.09823811959740328,
+        "top_targets": [
+          {
+            "pdb": "4n6h",
+            "gene": "OPRD1",
+            "class": "GPCR",
+            "loading": 0.4525428136274946
+          },
+          {
+            "pdb": "4djh",
+            "gene": "OPRK1",
+            "class": "GPCR",
+            "loading": 0.38327805816263083
+          },
+          {
+            "pdb": "9eo4",
+            "gene": "SLC6A3",
+            "class": "Transporter",
+            "loading": 0.3593309287350427
+          },
+          {
+            "pdb": "8wty",
+            "gene": "SLC6A2",
+            "class": "Transporter",
+            "loading": 0.3408290442854657
+          },
+          {
+            "pdb": "5i71",
+            "gene": "SLC6A4",
+            "class": "Transporter",
+            "loading": 0.307732286632934
+          },
+          {
+            "pdb": "7ym8",
+            "gene": "ADRA1A",
+            "class": "GPCR",
+            "loading": -0.2686611252377591
+          }
+        ]
+      },
+      {
+        "PC": 4,
+        "var_frac": 0.07168865286998845,
+        "top_targets": [
+          {
+            "pdb": "4n6h",
+            "gene": "OPRD1",
+            "class": "GPCR",
+            "loading": -0.4040613448628965
+          },
+          {
+            "pdb": "4djh",
+            "gene": "OPRK1",
+            "class": "GPCR",
+            "loading": -0.37777946668608264
+          },
+          {
+            "pdb": "4iar",
+            "gene": "HTR1B",
+            "class": "GPCR",
+            "loading": -0.29882175245858483
+          },
+          {
+            "pdb": "5cxv",
+            "gene": "CHRM1",
+            "class": "GPCR",
+            "loading": 0.296625127366825
+          },
+          {
+            "pdb": "8ef6",
+            "gene": "OPRM1",
+            "class": "GPCR",
+            "loading": -0.29357860204555364
+          },
+          {
+            "pdb": "8wty",
+            "gene": "SLC6A2",
+            "class": "Transporter",
+            "loading": 0.27616951578846954
+          }
+        ]
+      },
+      {
+        "PC": 5,
+        "var_frac": 0.059877108147123374,
+        "top_targets": [
+          {
+            "pdb": "3rze",
+            "gene": "HRH1",
+            "class": "GPCR",
+            "loading": -0.3859922396162085
+          },
+          {
+            "pdb": "5i71",
+            "gene": "SLC6A4",
+            "class": "Transporter",
+            "loading": 0.37343704355467366
+          },
+          {
+            "pdb": "9eo4",
+            "gene": "SLC6A3",
+            "class": "Transporter",
+            "loading": 0.3428164994182808
+          },
+          {
+            "pdb": "8wty",
+            "gene": "SLC6A2",
+            "class": "Transporter",
+            "loading": 0.30210201878486903
+          },
+          {
+            "pdb": "5va1",
+            "gene": "KCNH2",
+            "class": "Ion channel",
+            "loading": -0.27291989741156975
+          },
+          {
+            "pdb": "5cxv",
+            "gene": "CHRM1",
+            "class": "GPCR",
+            "loading": -0.23617719526033198
+          }
+        ]
+      }
+    ]
+  }
+}

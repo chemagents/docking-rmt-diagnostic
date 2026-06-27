@@ -1,0 +1,22 @@
+{
+  "targets": [
+    "5va1",
+    "6cm4",
+    "7wc9",
+    "8pjk",
+    "3rze",
+    "7ym8"
+  ],
+  "n_compounds": 74,
+  "note": "same compounds & same 6 co-measured targets; docking complete, experimental >=80% then median-imputed",
+  "docking": {
+    "eff_rank": 1.8269479681856935,
+    "pc1_frac": 0.7233038609587903,
+    "mean_abs_offdiag_corr": 0.6599300892657093
+  },
+  "experimental": {
+    "eff_rank": 3.734453652188365,
+    "pc1_frac": 0.4293853601574266,
+    "mean_abs_offdiag_corr": 0.30599490879029834
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "figure": "ld50_aop_matrix.png",
+  "N": 12651,
+  "permutation_p_diagonal_dominance": 0.5763,
+  "naive_mean_abs_rho": {
+    "matched": 0.173,
+    "mismatched": 0.085
+  },
+  "specific_mean_abs_rho": {
+    "matched": 0.05,
+    "mismatched": 0.054,
+    "diff": -0.004
+  },
+  "validated_nr_ar_occupancy_auc": 0.482,
+  "interpretation": "Per-target occupancy->outcome attributions do not survive removal of the global binding factor + physchem controls (diagonal-dominance permutation p=0.58, n.s.); nuclear-receptor occupancy vs real Tox21 NR-AR is near chance."
+}

@@ -1,0 +1,1839 @@
+\documentclass[11pt]{article}
+% ---------------------------------------------------------------------------
+% Working manuscript draft. Target: Journal of Chemical Information and Modeling.
+% Self-contained (standard article class); structure maps onto ACS achemso.
+% Figures in ./figures/ . Build: pdflatex manuscript ; pdflatex manuscript
+% ---------------------------------------------------------------------------
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage[margin=1in]{geometry}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage[hidelinks]{hyperref}
+\usepackage{caption}
+\captionsetup{font=small,labelfont=bf}
+% --- lightweight siunitx fallback (basic TeX install lacks siunitx) ---
+\newcommand{\num}[1]{#1}
+\newcommand{\percent}{\%}
+\newcommand{\beginsupplement}{%
+  \setcounter{figure}{0}\renewcommand{\thefigure}{S\arabic{figure}}%
+  \setcounter{table}{0}\renewcommand{\thetable}{S\arabic{table}}}
+\newcommand{\SI}[2]{#1\,#2}
+\renewcommand{\arraystretch}{1.12}
+
+\title{\bfseries Random Matrix Diagnostics Reveal Low-Dimensional Antitarget Docking Profiles}
+
+\author{Author One$^{1}$, Author Two$^{1}$, \dots, Senior Author$^{1}$\\[2pt]
+\small $^{1}$Affiliation, City, Country.\\
+\small Correspondence: \texttt{author@institution.org}}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent
+Docking-derived descriptors---per-residue interaction energies, or affinity scores against
+panels of off-target (``antitarget'') receptors---are used both as predictive features and
+as target-resolved evidence of molecular initiating events, assuming they carry genuine,
+structure-independent target information. We test that assumption with a random-matrix
+diagnostic that reports a descriptor block's number of above-noise spectral modes and its
+effective dimension before any model is fit, paired with a falsifiable control: whether the
+block improves a strong structure-only predictor under scaffold/cluster cross-validation.
+On an open resource of \num{12651} compounds (mouse-intravenous LD\textsubscript{50};
+AutoDock Vina scores against \num{44} antitargets), the docking block collapses to an
+effective dimension near two---one general-binding axis tracking ligand size and
+lipophilicity---while the experimental affinity profile for the same targets is
+about twofold higher-dimensional, and---in repeated cross-validated gradient-boosting models, corroborated by a single-pass graph network and a frozen chemical-language embedding as secondary checks---no tested model shows a statistically supported or practically meaningful positive predictive increment from docking over structure. The collapse reproduces in an independent pesticide system, on the open
+\num{58}-target DOCKSTRING panel (\num{260000} molecules; effective dimension \num{2.3}),
+and under a machine-learning scoring function (RF-Score) applied even to non-Vina poses,
+indicating the collapse is reproducible across the fixed-receptor scoring and pose-generation
+settings examined here and is not specific to one panel or scoring function. We therefore recommend reporting a
+block's spectrum, permutation null and effective dimension before reading per-target
+docking scores as mechanism.
+\end{abstract}
+
+\noindent\textbf{Keywords:} random matrix theory; molecular docking; antitargets;
+QSAR; negative results; acute toxicity; adverse outcome pathway; feature
+redundancy; interpretability.
+
+\section{Introduction}
+
+Two practices have become routine in computational toxicology. First, descriptors
+derived from protein--ligand docking---per-residue interaction-energy
+decompositions, or whole-pocket affinity scores against a \emph{panel} of
+receptors (an ``antitarget interaction profile''\cite{nikitin2025,liu2023})---are
+appended to molecular representations to improve prediction. Second, the same
+descriptors are read \emph{mechanistically}: a strong score against receptor $t$
+is taken as evidence that engaging $t$ is the molecular initiating event (MIE)
+for an adverse outcome, and per-feature attributions are mapped onto an adverse
+outcome pathway (AOP).\cite{ankley2010aop,bowes2012,allen2019} Both practices
+rest on an untested premise: that a docking-descriptor block carries genuine,
+low-bias, \emph{target-resolved} information that is (a) not already implied by
+the ligand's 2D structure and (b) of dimensionality commensurate with the number
+of named targets.
+
+This question has become concrete and reproducible because the primary data are
+now open. Nikitin et al.\cite{nikitin2025} recently published a resource of
+\num{12654} compounds with experimental mouse intravenous LD\textsubscript{50}
+and AutoDock Vina-GPU\cite{vinagpu2023} docking scores against a 44-protein
+secondary-pharmacology ``antitarget'' panel of the Bowes type.\cite{bowes2012}
+Their careful analysis is, in places, a model of caution: they report that the
+raw Spearman correlation between docking score and LD\textsubscript{50} is near
+zero (median $\rho=-0.14$), that one panel target (the M2 muscarinic receptor)
+shows an anomalous score distribution attributable to its small binding-pocket
+volume, and---most tellingly---that in one cluster of aliphatic carboxylic acids,
+strong correlations across \emph{almost the entire} panel are a ``hidden
+variable,'' logP, so that ``the presence of such correlations alone does not
+justify conclusions about the toxicant's mechanism of action.'' They further note
+that adding protein-target descriptors did not improve predictive model quality.
+In fairness, their conclusions are not wholly negative: they also report that
+antitarget profiles become more informative once the chemical space is narrowed to
+congeneric subsets, and present successful inverse-docking case studies. Our aim is
+therefore not to overturn their work but to test how \emph{broadly} the cautionary
+observations generalize, and to \emph{delimit}---rather than deny---the regime in which
+fixed-receptor docking carries usable target signal (we find it does, weakly, at the level
+of aggregate target retrieval and engagement selectivity; \S\,Results).
+
+We take these prudent local observations and ask whether they are, in fact, the
+\emph{global} structure of the representation. Our tool is random matrix theory
+(RMT). RMT provides an \emph{asymptotic} reference distribution for the eigenvalue
+spectrum of an empirical correlation matrix built from i.i.d.\ noise---the
+Marchenko--Pastur (MP) law\cite{marchenkopastur1967}, valid in the large-$N,P$ limit
+rather than as an exact finite-sample null---and a mature methodology for separating
+genuine collective modes from sampling noise and redundancy.\cite{laloux1999,plerou2002,bun2017}
+Because that limit and its i.i.d.\ assumption need not hold for a clustered chemical
+dataset, we treat the MP edge only as a guide and anchor every claim on data-driven
+permutation and bootstrap nulls (\S\,Methods).
+Eigenvalues above the MP edge (and above a marginal-preserving permutation null,
+\S\,Methods) are above-noise structured modes---a structured departure from the
+noise model, not necessarily biological; the participation ratio says
+how many descriptors and which targets span each mode; and the spectrum yields an
+effective dimension typically far below the column count. To the diagnostic we add a
+strict empirical control: project the descriptors onto their RMT signal subspace
+(``denoising'') and test whether the denoised block improves a strong
+structure-only predictor under structure-aware cross-validation, with a
+row-shuffle sanity check.
+
+We deploy the framework on the Nikitin et al.\ resource, on an independent,
+experiment-supervised \emph{pesticidal activity} benchmark (\num{390} per-residue
+Vina term energies against GluCl and acetylcholinesterase), and---for external validation
+of the central spectral result---on the open \num{58}-target DOCKSTRING
+panel\cite{garciaortegon2022} (\num{260000} drug-like molecules), and we validate the
+docking geometrically by redocking each target's co-crystal ligand. Secondary
+analyses---a representation-dimensionality atlas, scoring/aggregation invariance, the
+full residue-level matrices, a four-model landscape, inverse-docking target-fishing,
+experimental Tox21/hERG endpoints and an engagement-selectivity association---are
+reported in the Supplementary Information. The conclusions are negative on both
+premises and constructive on what remains, formalizing and extending---rather than
+contradicting---the cautions of the source study.
+
+\section{Methods}
+
+\subsection{Random matrix diagnostic}
+For a descriptor block $X\in\mathbb{R}^{N\times P}$, columns are standardized
+($Z$) and the empirical correlation matrix is $C=\tfrac{1}{N-1}Z^{\top}Z$. For
+i.i.d.\ noise columns the spectral density of $C$ converges to the
+Marchenko--Pastur law with aspect ratio $q=P/N$ and support
+$[\lambda_-,\lambda_+]=[(1-\sqrt q)^2,(1+\sqrt q)^2]$. Eigenvalues
+$\lambda_i>\lambda_+$ are \emph{above-noise} (structured); $\lambda_-\le\lambda_i\le\lambda_+$
+are consistent with noise; $\lambda_i<\lambda_-$ are \emph{low-variance directions}
+compressed by a strong shared factor (we avoid calling them ``redundant'' \emph{per se}:
+a low-variance direction can still be informative if it aligns with the label, which is
+why we pair the spectrum with downstream predictive controls). The MP law is an
+asymptotic result under i.i.d.-noise assumptions, not an exact finite-sample null for a
+chemical dataset; we therefore treat it as a guide and rely on the empirical nulls
+below. For eigenvector $v$
+we report the participation ratio $\mathrm{PR}(v)=(\sum_j v_j^2)^2/\sum_j v_j^4$
+(and, grouping $j$ by protein, the per-target share of a mode). We summarize a
+block by the above-noise-variance fraction, the PC1 fraction, and the
+participation-ratio effective dimension (a continuous measure, not the algebraic rank; one of several effective-rank definitions)
+$r_{\mathrm{eff}}=(\sum_i\lambda_i)^2/\sum_i\lambda_i^2$.
+
+\paragraph{Empirical nulls and uncertainty.}
+Because the MP law assumes a simple i.i.d.-noise model, we do not rely on it alone.
+(i) \emph{Parallel analysis} (Horn\cite{horn1965,bujaeyuboglu1992}): we independently permute each column
+$\ge\!500$ times---preserving each descriptor's exact marginal, hence robust to
+non-Gaussianity, score truncation at zero and unequal marginals---and retain only
+eigenvalues exceeding the per-rank 95th percentile of the permuted spectra.
+(i$'$) \emph{Cluster-preserving (block) permutation}: because per-entry permutation
+destroys the dependence between chemically similar molecules and could make the null too
+easy to beat, we add a stricter null. Molecules are grouped by their Butina cluster; for
+each column \emph{independently} we draw a random permutation of the \emph{cluster order}
+and lay down that column's whole within-cluster value-blocks intact at the permuted
+positions (pseudocode in \S\,SI). This preserves every column's exact marginal \emph{and}
+its within-cluster value-blocks---the per-column, \emph{univariate} within-cluster
+structure (and hence each column's effective-sample-size reduction)---while destroying
+cross-column row alignment, and with it the cross-cluster size/lipophilicity factor; it
+does \emph{not} preserve the cross-column (multivariate) within-cluster covariance, so it
+is a marginal/within-column control that is strictly harder than the i.i.d.\ Horn null
+rather than a multivariate-covariance-preserving null. We calibrate both nulls on synthetic
+panels drawn from the \emph{actual} Butina cluster-size distribution (\S\,SI,
+Figure~\ref{fig:nullcal}): without clustering both nulls give a calibrated \SI{5}{\percent}
+test, and under chemical clustering the i.i.d.\ Horn null is severely anti-conservative
+(largest-eigenvalue false-positive rate $\to1$). The block null does not by itself restore
+exact Type-I control under realistic \emph{heterogeneous} cluster sizes, but it sharply
+reduces the i.i.d.\ null's over-counting of modes and recovers the true number of latent
+factors on panels carrying a genuine low-rank cluster-correlated factor ($1\!\to\!1.6$,
+$3\!\to\!3.0$). We therefore treat the block null and an effective-sample-size MP edge
+($N_{\mathrm{eff}}=$ number of Butina clusters; a finite-sample correction calibrated only
+under near-homogeneous clustering) as supporting sensitivity checks, and rely for
+inference on the definition-independent low-rank statement (participation ratio
+$\approx\!2\!\ll\!P$, one dominant mode). The rank-specific block-null threshold is the
+per-rank 95th percentile over $\ge\!300$ block permutations.
+(ii) \emph{Lipophilicity/size control}: we regress each docking column on seven
+physicochemical descriptors and recompute the spectrum on the residuals, to
+quantify how much of the low rank is ligand bulk. (iii) \emph{Bootstrap}: resampling
+molecules $\ge\!1000$ times gives 95\% CIs for the leading eigenvalues, the
+effective dimension, and the number of above-noise modes. We report the supra-edge mode
+count as the value confirmed by \emph{both} the MP edge and parallel analysis.
+
+\paragraph{Synthetic calibration.}
+We calibrated the entire procedure on synthetic matrices with \emph{known} latent
+structure, sized and shaped like docking panels (\num{44}--\num{58} columns; up to
+$\sim\!10^4$ molecules) and carrying the same statistical pathologies---positive-score
+clipping (zero-inflation), heavy-tailed and skewed column marginals, a single
+all-positive ``general-binding'' confounder loading on every column, molecule clustering,
+and unequal column scales (Figure~\ref{fig:synthcal}, \S\,SI). Four operating characteristics
+result. (i) \emph{Rank recovery and confounder immunity}: the number of retained modes equals
+the true number of independent latent factors ($k=\num{1},\num{2},\num{4},\num{8}$), while a
+single strong confounder spanning all $P$ columns is read as \emph{one} mode (effective
+dimension $\approx\!\num{1.4}$), not $P$---the diagnostic cannot manufacture many distinct
+``targets'' from one bulk axis. (ii) \emph{False-positive control}: at $k=0$ (pure noise) the
+column-permutation parallel-analysis null holds the false-positive rate near the nominal
+\SI{5}{\percent} even under heavy tails and score clipping, where the raw Marchenko--Pastur
+edge inflates to $\approx\!\SI{15}{\percent}$---justifying our reliance on the permutation
+null rather than the MP edge alone. (iii) \emph{Power}: the probability of detecting even a
+single \emph{weak} factor approaches one well below the panel's sample size
+($\ge\!\SI{80}{\percent}$ power by a per-column signal-to-noise ratio of
+$\approx\!\num{0.15}$ at $N=\num{1500}$), so recovering only $\approx\!2$--$3$ modes is a
+genuine result, not a power failure. (iv) \emph{Interval honesty}: the ordinary molecule
+(row) bootstrap captures only $\approx\!\SI{25}{\percent}$--\SI{30}{\percent} of the true
+sampling standard deviation of the effective dimension (eigenvalue functionals are notoriously
+hard to bootstrap), whereas a Butina-\emph{cluster} bootstrap recovers $\approx\!\SI{80}{\percent}$;
+the effective-dimension confidence intervals we report are therefore cluster-bootstrap
+intervals.
+
+\subsection{RMT denoising and the falsifiable negative control}
+Denoising projects standardized descriptors onto the signal eigen-subspace $V_s$
+and inverts standardization: $\hat X=[(ZV_s)V_s^{\top}]\odot\sigma+\mu$, with
+$\mu,\sigma,V_s$ estimated on the \emph{training} fold only. The control asks
+whether $\hat X$ (or the raw block) improves a structure-only baseline on
+held-out data under scaffold/cluster splits. We use \emph{repeated} ($5\times5$)
+Butina-cluster\cite{butina1999} group cross-validation with all compared models trained and
+evaluated on \emph{identical} folds and matched preprocessing. Our \emph{primary} readout is
+the sign and confidence interval of the docking increment $\Delta R^2$ over the
+structure-only baseline, anchored on the two \emph{repeated}-CV gradient-boosting models, with Nadeau--Bengio\cite{nadeau2003} corrected-resampled-$t$
+intervals (which account for the dependence between overlapping repeated-CV folds); superiority/inferiority verdicts use the 95\% CI, and we reserve the 90\% CI for the equivalence context. As a
+\emph{secondary} sensitivity analysis we report a two-one-sided equivalence test
+(TOST\cite{schuirmann1987}) at an equivalence margin of $\pm0.02$ $R^2$. We justify this
+margin on practical-utility grounds rather than by reference to any observed effect: near
+$R^2\approx0.5$ a change of $0.02$ in $R^2$ corresponds to only a $\approx\SI{2}{\percent}$
+relative change in RMSE---far below the dataset's $\approx0.5$-log label noise---so a gain
+smaller than the margin would be practically irrelevant for an LD\textsubscript{50} model. We
+report a margin-sensitivity sweep ($\pm0.01/0.02/0.03$) and exact (unrounded) interval bounds;
+because no dated protocol exists we do \emph{not} describe the margin as pre-registered and we
+read the equivalence verdict as descriptive rather than confirmatory. A
+row-shuffle of the docking block is reported only as a degradation check (appending
+uninformative columns), not as positive evidence; pipeline sensitivity is verified
+separately by confirming that a genuinely informative feature is detected when
+injected.
+
+\subsection{Datasets}
+\paragraph{System 1 --- pesticidal activity (primary demonstration).}
+\num{5920} molecules (\num{3171} labeled: \num{1680} active/\num{1491} inactive),
+docked (AutoDock Vina\cite{vina2010}) into GluCl (PDB \texttt{3RIF}) and AChE; the
+docking block is \num{390} per-residue term energies
+$\{$\texttt{gauss1},\texttt{gauss2},\texttt{repulsion},\texttt{hydrophobic},\texttt{hbond}$\}$.
+
+\paragraph{System 2 --- acute toxicity (Nikitin et al.\ resource).}
+The source resource\cite{nikitin2025} reports \num{12654} compounds with
+experimental mouse \emph{intravenous} LD\textsubscript{50}
+($y=-\log_{10}\mathrm{LD_{50}}$, mol/kg; range \num{0.77}--\num{7.89}); our
+canonical analysis file (\texttt{df\_final\_v4}) retains \num{12651} after removing
+duplicate/incomplete records. Ligands are docked (Vina-GPU 2.0, positive scores set
+to zero)
+against a 44-protein antitarget panel (24 GPCRs, 8 ion channels including hERG
+\texttt{5va1}, Na\textsubscript{V}1.5 \texttt{6lqa}, Ca\textsubscript{V}1.2
+\texttt{8fhs}, K\textsubscript{V}7.1 \texttt{7xnk}; 3 monoamine transporters; 2
+nuclear receptors; 6 enzymes; 1 kinase).\cite{nikitin2025} The intravenous route
+was chosen by the original authors to give \SI{100}{\percent} bioavailability and
+isolate the binding--toxicity relationship. We extend the resource with
+(i) three additional hepatic antitargets---the bile-salt export pump BSEP
+(\texttt{8pm6}), the farnesoid X receptor FXR (\texttt{6itm}) and the pregnane X
+receptor PXR (\texttt{9fzj})---prepared and docked under the \emph{identical}
+protocol of the source study (Vina-GPU 2.0; Meeko/Gasteiger receptor preparation\cite{eberhardt2021};
+orthosteric grid boxes; positive scores zeroed), with box centers/sizes given in
+Supplementary Table~\ref{tab:boxes}; (ii) full per-residue energy matrices for all targets
+(\num{7205} residue descriptors, \num{7168} after dropping zero-variance columns);
+and (iii) \num{2048}-bit Morgan fingerprints, seven physicochemical descriptors,
+and \num{92} ADMET descriptors (ADMETlab\cite{admetlab3}).
+\emph{Count conventions (to avoid ambiguity):} ``\num{44}'' is the source antitarget
+panel; with the three added hepatic targets the docked panel is \num{47}; the AutoDock4
+re-scoring covers \num{43} of these (one target failed preparation). The ADMET data
+appear as the full \num{92} descriptors, a \num{37}-descriptor numeric subset in the
+representation atlas (after dropping non-numeric/constant fields), and a
+\num{16}-descriptor subset as the model-landscape positive control.
+
+\paragraph{System 3 --- independent docking panel (DOCKSTRING).}
+For external validation of the spectral result we use the open DOCKSTRING
+resource\cite{garciaortegon2022}: \num{260155} drug-like molecules docked (AutoDock Vina)
+against a \num{58}-target panel spanning kinases, GPCRs, nuclear receptors, proteases and
+other families. We apply the identical RMT diagnostic (positive scores clipped to zero;
+complete-data spectrum, MP edge, column-permutation null, molecule bootstrap). This panel
+shares no compounds, targets-list or endpoint with System 2, so it tests whether the
+$\approx\!2$ effective dimension is a general property of fixed-receptor Vina profiles.
+
+\subsection{Models, baselines, splits}
+Structure baselines: \num{2048}-bit Morgan fingerprints $+$ physicochemistry fed
+to XGBoost\cite{xgboost2016} and HistGradientBoosting (the \emph{primary} repeated-CV
+increment test); as \emph{secondary}, corroborating checks we add a directed
+message-passing neural network (D-MPNN\cite{yang2019}, a single 5-fold pass) and a frozen
+ChemBERTa-77M-MTR embedding\cite{chithrananda2020} (System 2). Residue-level docking is summarized
+per fold by truncated SVD (\num{200} components, train-fit). System 1 uses
+Bemis--Murcko\cite{bemismurcko1996} scaffold cross-validation. System 2 uses
+Butina-cluster\cite{butina1999} group hold-out (the clustering of the source study) as its
+primary split, and is additionally evaluated under a stricter, lower-leakage
+Bemis--Murcko scaffold split (\num{2039} scaffold groups) reported as a sensitivity
+analysis (the cleanest negative; Results). All RMT estimation, imputation and
+scaling are fit on training folds only. Model comparisons use identical folds across
+methods; the residue SVD is the only preprocessing refit per fold. The
+$\pm\num{0.02}$ $R^2$ equivalence margin is a practical-irrelevance threshold justified on
+RMSE grounds (Methods; we report a margin-sensitivity sweep at
+$\pm\num{0.01}/\num{0.02}/\num{0.03}$); confidence intervals and TOST use the
+Nadeau--Bengio\cite{nadeau2003} corrected-resampled-$t$ variance for dependent repeated-CV folds.
+
+\paragraph{Experimental affinity panel (ChEMBL).} We queried ChEMBL\cite{mendez2019}
+(release 34, accessed 2025) for activities against the 44 panel targets, kept records carrying a defined \texttt{pchembl\_value}
+(the molar $-\log_{10}$ of IC$_{50}$/$K_i$/$K_d$/EC$_{50}$) from binding/functional
+assays, dropped censored ($>$,$<$) and unitless entries, and aggregated repeated
+measurements of a compound--target pair by their median; compounds are keyed by
+InChIKey. Inter-target correlations use pairwise-complete observations and the dense
+sub-block requires $\ge\!8$ co-measured targets per compound. Because a sparse
+pairwise estimate is upward-biased (the missingness calibration of \S\,``collapses
+harder''), we report this block's effective dimension as the model-free fully-observed
+sub-block and complete-data same-compound estimates, bracketing the imputation-model
+dependence across several imputers (Results, \S\,SI). The residue block is reduced to train-fold truncated-SVD components; rather than rely on a
+single budget, we report a component sweep ($k\in\{25,50,100,200,384\}$, spanning its
+\num{384} above-noise modes) and confirm the increment over structure remains
+$\le0$ at every budget (\S\,SI), so the negative result is not an artifact of the
+component count.
+
+\subsection{Data curation, software and reproducibility}
+\paragraph{Compounds and labels.} System 2 starts from the open resource of
+Nikitin et al.\cite{nikitin2025} (\num{12654} compounds with experimental mouse
+\emph{intravenous} LD\textsubscript{50}); our canonical file retains \num{12651} after
+removing three duplicate/incomplete records. Structures were parsed and standardized with
+RDKit\cite{rdkit} (sanitization, canonical SMILES); compounds are keyed by InChIKey,
+which we also use to deduplicate and to join to ChEMBL. PAINS/Brenk/NIH structural
+alerts were computed but \emph{not} used for exclusion (they are retained as annotations).
+The label is $y=-\log_{10}\mathrm{LD_{50}}$ (mol/kg); we apply no further label filtering
+beyond the source's.
+
+\paragraph{Docking.} Receptor and ligand preparation, grid boxes and scoring follow the
+source protocol exactly (Vina-GPU 2.0; Meeko/Gasteiger receptor and ligand
+preparation\cite{eberhardt2021}; orthosteric boxes; ligand protonation at physiological
+pH). Positive Vina scores are set to zero by the source pipeline; in our file this affects
+only \SI{0.02}{\percent} of panel entries and does not influence the spectrum (\S\,SI). The
+three added hepatic targets (BSEP \texttt{8pm6}, FXR \texttt{6itm}, PXR \texttt{9fzj}) were
+prepared and docked under the identical protocol; box centers/sizes are in
+Table~\ref{tab:boxes}. Of the \num{47} docked targets, AutoDock4 re-scoring (smina
+\texttt{ad4\_scoring}\cite{koes2013}) succeeded for \num{43} (one preparation failed), and
+cognate redocking produced a docked pose for \num{40} of \num{47} co-crystal ligands
+(\num{7} failed pose extraction/large-flexible ligands), of which \num{37} yielded a finite
+symmetry-aware RMSD (\num{3} further \texttt{obrms} pose-extraction failures).
+
+\paragraph{Experimental affinities (ChEMBL).} From ChEMBL\cite{mendez2019} release 34 we
+kept activities with a defined \texttt{pchembl\_value} and \texttt{standard\_type}
+$\in\{$IC$_{50}$, $K_i$, $K_d$, EC$_{50}\}$ from binding/functional assays, dropped
+censored ($>$/$<$) and unitless entries, mapped canonical SMILES to InChIKey, and
+aggregated repeated compound--target measurements by their median. Assays are
+heterogeneous in organism and readout; we therefore anchor dimensionality claims on the
+complete-data same-compound control and the model-free fully-observed sub-block rather than
+on sparse pairwise correlations (Results).
+
+\paragraph{Splits, seeds and hyperparameters.} System 2 uses the source study's Butina
+clusters\cite{butina1999} (\num{8150} clusters) for the primary repeated ($5\times5$) group
+cross-validation, and is additionally evaluated under a stricter, lower-leakage
+Bemis--Murcko\cite{bemismurcko1996} scaffold split (\num{2039} scaffold groups; train/test
+median maximum Tanimoto \num{0.44} vs.\ \num{0.55} for Butina) reported as the
+cleanest-negative sensitivity analysis; System 1 uses Bemis--Murcko scaffold folds. All
+RMT estimation, imputation, scaling and SVD are fit on training folds only; compared
+models share identical folds. A single global seed (\num{0}) governs all permutations,
+bootstraps, CV shuffles and model initializations. Gradient-boosting baselines are
+XGBoost\cite{xgboost2016} ($\num{500}$ trees, depth \num{6}, learning rate \num{0.05},
+subsample \num{0.8}, colsample \num{0.6}, $\lambda=\num{1}$) and HistGradientBoosting
+($\num{400}$ iterations, learning rate \num{0.06}, \num{31} leaves, $\ell_2=\num{1}$);
+residue blocks are summarized by truncated SVD ($k=\num{25}$--$\num{384}$); the D-MPNN is
+trained for \num{30} epochs; the ChemBERTa-77M-MTR\cite{chithrananda2020} embedding is
+frozen.
+
+\paragraph{Software.} Python \num{3.9}; NumPy \num{2.0}; pandas \num{2.3};
+scikit-learn\cite{pedregosa2011} \num{1.6}; SciPy \num{1.13}; RDKit\cite{rdkit}
+\num{2025.03}; XGBoost \num{2.1}; AutoDock Vina-GPU \num{2.0}; smina (AutoDock4 scoring);
+Meeko. Every analysis script, the exact split indices, the processed feature tables, the
+ChEMBL harmonization script and all figure code are released as described under
+\S\,``Data and code availability''.
+
+\section{Results}
+
+\subsection{The above-noise structure in residue-level docking is
+low-dimensional and target-localized (System 1)}
+Of the \num{390} pesticide RTE descriptors, \num{239} are constant (zero variance) on
+this set; the spectral analysis is on the \num{151} informative descriptors
+($N=\num{3171}$, $q=\num{0.048}$, $\lambda_+=\num{1.48}$). The partition sums exactly
+(Table~\ref{tab:spectrum}): \textbf{22 eigenvalues exceed $\lambda_+$}
+(\SI{78}{\percent} of variance), \textbf{21 lie in the Marchenko--Pastur bulk}, and
+\textbf{108 fall below $\lambda_-$} (sub-MP low-variance), totalling \num{151}
+(Figure~\ref{fig:pest_spectrum}); the participation-ratio effective dimension is
+\num{20.9}. The leading modes localize to single targets (GluCl, then AChE;
+Figure~\ref{fig:pest_modes}): above-noise structure exists but is concentrated in a few
+pocket residues per target. Decomposing the per-residue Vina energies into the
+five physical terms exposes the mechanism (Figure~\ref{fig:vterm}): the
+\texttt{gauss1}/\texttt{gauss2}/\texttt{hydrophobic} terms (van der Waals shape and
+lipophilic burial) carry the score---their correlations with the summed score are
+\num{0.94}/\num{0.97}/\num{0.73}, and \texttt{gauss2} alone is \SI{77}{\percent} of
+the term-score variance---and they scale with molecular size (correlation with
+heavy-atom count $-\num{0.61}$/$-\num{0.65}$/$-\num{0.53}$). The \texttt{hydrophobic}
+term additionally tracks lipophilicity ($r=-\num{0.35}$ with clogP): Vina rewards
+burying lipophilic surface, so high-logP molecules score better against \emph{any}
+pocket. Specificity can in principle arise from several sources (pocket shape
+complementarity, electrostatics, desolvation and combinations of weak contacts); among
+the explicit Vina terms, the most directly polar and directional one---\texttt{hbond}---
+is weak (\SI{6}{\percent} of variance, $r=\num{0.28}$ with the score) and
+\emph{anti}-correlated with logP ($+\num{0.39}$), and the shape/electrostatic
+contributions did not rescue the rank either (the AutoDock4 force field, which adds
+explicit electrostatics and desolvation, reproduces Vina target-for-target). The terms
+that dominate the score are size/lipophilicity-burial and nearly pocket-independent:
+this is the physico-chemical origin of the general-binding axis, and it is van der Waals
+shape that 2D structure already encodes.
+
+\begin{figure}[t]\centering
+\includegraphics[width=\textwidth]{figures/vina_term_decomp.png}
+\caption{\textbf{Per-term origin of the collapse (System 1, GluCl/AChE Vina
+energies).} Left: each Vina term's $|$correlation$|$ with logP and molecular size;
+the van der Waals (\texttt{gauss1/2}) and \texttt{hydrophobic} burial terms track
+size and lipophilicity, the \texttt{hbond} term does not. Right: lipophilicity drives
+the hydrophobic-burial term ($r=-\num{0.35}$), making high-logP molecules score
+better against any pocket.}
+\label{fig:vterm}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.82\textwidth]{figures/pest_rte_mp_spectrum.png}
+\caption{\textbf{Spectral redundancy of residue-level docking (System 1).}
+Eigenvalue spectrum of the \num{151} non-constant RTE descriptors (of \num{390}) vs.\
+the Marchenko--Pastur band: \num{22} above-null structured modes (\SI{78}{\percent} of variance),
+\num{21} in the MP-consistent bulk, \num{108} sub-MP low-variance.}
+\label{fig:pest_spectrum}
+\end{figure}
+
+\begin{table}[t]\centering
+\caption{\textbf{Spectral partition (sums exactly to $P$).} Eigenvalues above
+$\lambda_+$ (above-null structured modes), within the Marchenko--Pastur band
+(MP-consistent bulk), and below $\lambda_-$ (sub-MP low-variance modes---compressed by the
+shared factor, \emph{not} necessarily uninformative), with the participation-ratio
+effective dimension. System 1 uses the
+\num{151} non-constant RTE descriptors (of \num{390}).}
+\label{tab:spectrum}
+\begin{tabular}{lcccccc}
+\toprule
+Block & $P$ & above-null ($>\lambda_+$) & MP bulk & sub-MP ($<\lambda_-$) & var(above-null) & eff.\ dim.\ \\
+\midrule
+System 1 (RTE) & \num{151} & \num{22} & \num{21} & \num{108} & \SI{78}{\percent} & \num{20.9} \\
+System 2 (docking) & \num{44} & \num{3} & \num{1} & \num{40} & \SI{84}{\percent} & \num{1.83} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.82\textwidth]{figures/pest_rte_eigenmodes.png}
+\caption{\textbf{Signal modes are target-localized (System 1).} Per-protein variance
+share of the six leading signal eigenmodes of the residue-term block (rows: AChE,
+GluCl). Each mode concentrates on essentially a single target---predominantly
+GluCl---so the above-noise residue structure, though real, is target-localized rather
+than distributed across the panel.}
+\label{fig:pest_modes}
+\end{figure}
+
+\subsection{Negative control, System 1: RMT-denoised docking helps in 0/12
+configurations}
+RTE-only classifiers reach ROC-AUC \num{0.76}--\num{0.79} (RMT-reconstructed:
+\num{0.745} scaffold) versus \num{0.93} for the structure baseline and
+\num{0.914} for the full D-MPNN (Figure~\ref{fig:pest_negctrl}). Adding
+RMT-denoised RTE to a structure baseline never helps: across six RMT-denoising dimensionalities ($k=5$--$150$) and two gradient-boosting
+models, all \textbf{12/12} $\Delta\mathrm{ROC\text{-}AUC}$ are $\le0$
+($-0.0006$ to $-0.0138$). A single random split can produce a spurious
+$+0.0071$, but this reverses to $-0.0090$ under scaffold splitting and vanishes
+under cross-validation; the optimal retained-feature count drops from \num{161}
+(random) to \num{64} (scaffold), i.e.\ the apparent ``signal'' encodes scaffold
+variance, not activity.
+
+\paragraph{A task-tuned scoring function does not rescue docking.} One might hope a
+bespoke scoring function---supervised on the task rather than using Vina's generic
+weights---could recover specificity by up-weighting the discriminating terms. Under the evaluated setting it did not. Learning the optimal combination of all \num{390} per-residue Vina term
+energies to predict activity (gradient boosting, 5-fold CV) reaches
+ROC-AUC \num{0.79}, only marginally above the default docking score (\num{0.76}) and
+far below molecular structure (\num{0.93}); and it adds nothing over structure
+($\Delta\mathrm{AUC}=-\num{0.005}$). Re-weighting the terms changed the emphasis but did not add target-resolved information beyond what 2D structure already encodes under the evaluated setting.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.48\textwidth]{figures/pest_residue_only.png}\hfill
+\includegraphics[width=0.48\textwidth]{figures/pest_negative_control.png}
+\caption{\textbf{Falsifiable negative control, System 1.} Left: residue-level
+docking alone reaches only ROC-AUC \num{0.76}--\num{0.79} vs.\ \num{0.93} for
+structure. Right: adding RMT-denoised docking to a structure baseline yields
+$\Delta\mathrm{ROC\text{-}AUC}\le0$ in all 12 configurations.}
+\label{fig:pest_negctrl}
+\end{figure}
+
+\subsection{The antitarget panel is low-dimensional (System 2)}
+Applying the identical diagnostic to the 44-target antitarget panel
+($N=\num{12651}$, $q=0.0035$, $\lambda_+=1.121$) gives a similar, stronger result (Figure~\ref{fig:ld50_spectrum}, left): the panel is dominated by \textbf{one above-noise general-binding axis}, with PC1 ($\lambda_1=32.2$) accounting for \textbf{\SI{73}{\percent}} of variance and its sample scores correlating at $r=\num{0.998}$ with the mean docking score (the loading vector is near-uniform; the mean absolute inter-target correlation is \num{0.69}), while \textbf{40 of 44} eigenvalues fall below $\lambda_-$. The participation-ratio effective dimension is \textbf{\num{1.83}} (roughly two), so a panel presented as \textbf{44 distinct mechanistic targets is spectrally close to a single dominant axis}---a large mismatch between the \num{44} nominal targets and the $\approx\!2$ effective dimensions. As an \emph{auxiliary, discrete} characterization, the panel carries one dominant above-noise mode plus two weak ones (three eigenvalues exceed $\lambda_+$, \SI{84}{\percent} of variance; three modes exceed the permutation null, Table~\ref{tab:spectrum}); we report this integer count as a supporting observation rather than a headline, because the cluster-preserving block null does not give exact Type-I control for the mode count under heterogeneous clustering (\S\,SI). The effective dimension and the integer count describe the same spectrum (the participation ratio down-weights the two weak modes relative to the dominant one, so the effective dimension is not the integer count of supra-null modes). The estimate is
+robust to chemical dependence and to the choice of metric: a \emph{Butina-cluster}
+bootstrap (resampling clusters, not molecules) gives a nominal 95\% cluster-bootstrap CI $[\num{1.78},\num{1.89}]$ (nominal because cluster-bootstrap intervals under-cover, recovering only $\approx\!\SI{80}{\percent}$ of the true sampling SD; \S\,SI);
+a Spearman (rank) spectrum gives \num{1.71}; restricting to a fixed size band gives
+\num{1.70}; the entropy rank is \num{3.9} and a profile-likelihood\cite{zhughodsi2006} elbow falls at the
+first mode---every variant places the panel near two effective dimensions. It is also
+robust to panel \emph{composition} and \emph{transferable}: leaving out any single target
+keeps the effective dimension in $[\num{1.76},\num{1.85}]$, leaving out any whole
+pharmacological family keeps it in $[\num{1.70},\num{1.91}]$, and random \num{22}-target
+half-panels give \num{1.81} (95\% CI $[\num{1.53},\num{2.13}]$)---so the low rank is not a
+property of this particular antitarget set (\S\,SI).
+
+\emph{The low rank is not an artifact of the noise null, the score censoring, or ligand
+bulk.} The auxiliary supra-null mode count is itself robust to the choice of null: three
+eigenvalues exceed not only $\lambda_+$ but also a column-permutation
+(parallel-analysis) null that preserves each descriptor's exact marginal distribution,
+\emph{and} a stricter \emph{cluster-preserving} block-permutation null that retains each
+column's within-cluster value-blocks (univariate within-cluster structure, so the null is
+not made artificially easy by chemical similarity); three modes survive both, and also clear an effective-sample-size
+Marchenko--Pastur edge (computed from the \num{8150} Butina clusters rather than
+\num{12651} molecules). We read this integer count as a \emph{supporting} result rather
+than a headline: the cluster-preserving block null does not give exact Type-I control for
+the mode count under heterogeneous clustering (it controls Type-I in the realistic
+singleton regime but the count is regime-sensitive; characterized in \S\,SI), and the
+nominal bootstrap 95\% CI on the mode count is $[3,3]$ (Figure~\ref{fig:nulls}). The collapse is likewise not produced
+by the source's zeroing of positive scores: only \SI{0.02}{\percent} of panel entries are
+censored (at most \SI{0.4}{\percent} for any one target), and the effective dimension is
+unchanged whether positives are clipped (\num{1.83}), retained (\num{1.83}), treated as
+missing and imputed (\num{1.83}), or removed compound-wise (\num{1.81}; \S\,SI). Regressing each docking column on seven
+physicochemical descriptors (logP, MW, volume, TPSA, HBD, HBA, rotatable bonds)
+removes a median \SI{40}{\percent} of its variance, yet the residual spectrum is
+still dominated by one axis (PC1 \SI{62}{\percent}) at effective dimension \num{2.54}:
+the general-binding axis is \emph{partly but not solely} lipophilicity. Two
+decompositions pin down \emph{what} the axis is. Per molecule, PC1 scores regress on
+the seven physicochemical descriptors at $R^2=\num{0.47}$ (dominated by molecular
+volume, rotatable bonds, MW and logP); this estimate is stable out-of-sample (5-fold
+cross-validated $R^2=\num{0.46}$, $n=\num{12651}$). Per target, a receptor's loading on
+the general axis tracks binding-pocket geometry, but here we are deliberately
+conservative because the regression is small-$n$ (\num{36} targets, \num{13} geometry
+descriptors): the in-sample multivariate fit ($R^2=\num{0.45}$) is optimistic
+(adjusted $R^2=\num{0.12}$; leave-one-out out-of-sample $R^2\approx0$), so we anchor on
+the single robust association---pocket \emph{volume} correlates $+\num{0.51}$ with
+general-axis loading (bootstrap 95\% CI $[\num{0.27},\num{0.69}]$, excluding zero). The
+axis is thus a measurable ligand-bulk\,$\times$\,pocket-exposure quantity, not a
+target-resolved mechanism.
+Concretely, the docking score behaves as a \emph{molecular-size functional}: the
+mean panel score regresses on seven size/lipophilicity descriptors at $R^2=\num{0.61}$
+(per target, median $R^2=\num{0.56}$), with slope $-\num{0.058}$ kcal/mol per heavy
+atom---larger molecules score better against \emph{every} target
+(Figure~\ref{fig:dsize}). Removing physico-chemistry \emph{nonlinearly}---a
+cross-fitted gradient-boosting regression of each column on seven size/lipophilicity
+descriptors---lifts the panel's effective dimension from \num{1.83} to \num{3.52} (more than
+the \num{2.54} a linear fit removes, indicating that the dependence on physicochemical properties is substantially nonlinear):
+the general axis is \emph{largely} molecular size and lipophilicity, and the residual is
+still strongly low-rank ($\approx\!3.5\ll44$). The collapse is not a size-heterogeneity
+artifact: restricting to a narrow size band (heavy-atom count 17--22,
+$n=\num{4308}$) leaves the effective dimension at \num{1.70}, and a ligand-efficiency
+normalization (score per heavy atom) gives \num{1.14}. The small residual variance beyond the general axis is also not target-specific: a target column's deviation from it tracks pocket
+\emph{size} (correlation $-\num{0.53}$ with pocket volume) rather than polarity, led by
+the small-pocket M2 receptor---a documented molecular-size artifact. Real binding (below)
+is far less size-determined---which is why its effective dimension is roughly double
+(model-free $\approx\!\num{3.6}$, complete-data \num{3.73}), not $\approx\!2$.
+This is the global form of the cluster-15 logP confound reported by the source
+study\cite{nikitin2025}---panel-wide correlation with a near-single
+ligand-bulk-plus-binding axis is not a property of one chemical family but the
+structure of the entire representation. Toxicity loads on this axis (PC1 vs.\
+$-\log\mathrm{LD_{50}}$, Spearman \num{0.25}); the remaining PCs correlate at
+$|\rho|\le0.15$.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.82\textwidth]{figures/rmt_nulls_spectrum.png}
+\caption{\textbf{Empirical nulls for the antitarget panel (System 2).} Observed
+eigenvalues (blue) vs.\ a column-permutation parallel-analysis null (red, 95th
+percentile per rank) and the Marchenko--Pastur edge (dotted). One dominant above-noise mode
+plus two weak ones exceed the data-driven null; effective dimension \num{1.83} (nominal
+95\% cluster-bootstrap CI $[1.78,1.89]$). The permutation null preserves each descriptor's exact marginal,
+so the result does not depend on Gaussianity or on the i.i.d.-noise model.
+Across dataset versions and standardization choices the panel's effective dimension lies in
+\num{1.83}--\num{2.01} (PC1 \SI{68}{\percent}--\SI{73}{\percent}); we quote the
+standardized estimate (\num{1.83}, PC1 \SI{73}{\percent}) as the primary value. The
+integer count of three supra-null modes is an auxiliary discrete result (its Type-I control
+under heterogeneous clustering is characterized in \S\,SI); the three-supra-null-modes vs.\
+effective-rank-\num{1.83} distinction simply reflects that the participation ratio
+down-weights the two weak modes relative to the dominant one.}
+\label{fig:nulls}
+\end{figure}
+
+\begin{figure}[t]\centering
+\includegraphics[width=0.82\textwidth]{figures/docking_is_size.png}
+\caption{\textbf{Docking's general axis strongly tracks ligand size, lipophilicity and
+pocket exposure (System 2).} Mean docking score (over 44 targets) vs.\ heavy-atom count
+for all \num{12651} compounds; larger molecules score more favourably against every
+target ($-\num{0.058}$ kcal/mol per heavy atom). Size/lipophilicity descriptors explain
+$R^2=\num{0.61}$ of the mean score (median \num{0.56} per target); the association is
+strong but not complete (a cross-fitted nonlinear fit leaves a residual effective
+dimension of \num{3.5}, not zero).}
+\label{fig:dsize}
+\end{figure}
+
+\paragraph{Contrast: purpose-added hepatic targets do not add a dimension.}
+We added three antitargets from protein families absent from or rare in the
+GPCR/ion-channel-dominated panel---a transporter (BSEP) and two nuclear
+receptors (FXR, PXR), all hepatic, with binding pockets structurally unlike the
+aminergic GPCRs. If targeted, mechanistically distinct proteins
+carried independent signal, the effective dimension and signal-mode count would rise.
+They do not (Figure~\ref{fig:ld50_spectrum}, right): the effective dimension moves only from
+\num{1.83} to \num{1.88}, the auxiliary supra-null mode count is unchanged, and each new
+target projects largely onto the existing general-binding axis (Pearson
+correlation with the panel mean: BSEP \num{0.92}, PXR \num{0.81}, FXR \num{0.53}).
+Expanding the panel adds columns, not target-resolved dimensions.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/rmt_docking_panel_spectrum.png}
+\caption{\textbf{The antitarget panel is low-dimensional (System 2).} Left:
+MP spectrum of the 44-target panel; one dominant above-noise general-binding axis (PC1
+\SI{73}{\percent}, \SI{99.8}{\percent} identical to the mean docking score) at effective
+dimension \num{1.83}, with three supra-null modes (\SI{84}{\percent} of variance) reported
+as an auxiliary discrete count. Right: adding three purpose-chosen
+hepatic antitargets (BSEP, FXR, PXR) leaves the effective dimension at \num{1.88}.}
+\label{fig:ld50_spectrum}
+\end{figure}
+
+\subsection{An independent 58-target Vina panel reproduces the collapse (DOCKSTRING)}
+A single toxicology panel cannot establish that the collapse is a general property of
+fixed-receptor Vina profiles rather than a feature of this chemistry or this
+aminergic-heavy target set. We therefore apply the \emph{identical} diagnostic to a second,
+fully independent, more target-diverse panel: the open DOCKSTRING
+benchmark\cite{garciaortegon2022} (\num{260155} molecules $\times$ \num{58} protein targets
+of AutoDock Vina scores, spanning kinases, GPCRs, nuclear receptors, proteases and other
+families; $N\!\gg\!P$, $q=\num{0.0002}$, $\lambda_+=\num{1.03}$). The result is the same:
+the panel has \textbf{effective dimension \num{2.27}} (molecule-bootstrap 95\% CI
+$[\num{2.24},\num{2.30}]$), with three modes above the permutation null
+(four above the MP edge); PC1 carries \SI{66}{\percent} of the variance and is
+\SI{99.5}{\percent} identical to the mean docking score---the same general-binding axis---
+and the mean absolute inter-target correlation is \num{0.62} (median \num{0.71}). Despite
+\num{58} pharmacologically diverse targets and a drug-like library unrelated to the
+toxicology set, a fixed-receptor Vina panel again compresses to $\approx\!2$ effective
+dimensions dominated by a size/affinity axis (Figure~\ref{fig:dockstring}). The low-rank
+collapse is thus a property of additive fixed-receptor Vina scoring across two unrelated
+panels---and, on a matched sub-panel, of a machine-learning scoring function from an
+unrelated paradigm (RF-Score; \S\,SI)---not an artifact of the acute-toxicity dataset or of
+Vina's functional form.
+
+\begin{figure}[t]\centering
+\includegraphics[width=\textwidth]{figures/dockstring_validation.png}
+\caption{\textbf{Independent validation on DOCKSTRING (58 targets, 260k molecules).}
+Left: the leading eigenvalues of the \num{58}-target Vina panel; one dominant mode
+(PC1 \SI{66}{\percent}, \SI{99.5}{\percent} identical to the mean docking score) and only
+three modes above the permutation null. Right: participation-ratio effective dimension
+vs.\ nominal target count for the two independent real panels---both sit far below the
+``no redundancy'' diagonal at effective dimension $\approx\!2$, regardless of target count
+or chemistry.}
+\label{fig:dockstring}
+\end{figure}
+Is the low-dimensional collapse intrinsic to \emph{any} antitarget panel, or specific to
+docking? We compare against the experimental counterpart---real ChEMBL binding
+affinities for the same antitargets. The cleanest test uses \emph{identical molecules
+and complete data}: re-docking the \num{74} ChEMBL compounds experimentally profiled
+against \num{6} co-measured aminergic targets, the docking panel has effective dimension
+\num{1.83} (PC1 \SI{72}{\percent}) versus experimental \num{3.73} (PC1
+\SI{43}{\percent})---docking is about twice lower-dimensional than real binding on the
+same molecules and a deliberately correlated target cluster. Bootstrapping compounds,
+these effective dimensions are \num{1.83} (95\% CI $[\num{1.60},\num{2.14}]$) and
+\num{3.73} ($[\num{2.93},\num{4.37}]$), a difference of \num{1.82}
+($[\num{1.05},\num{2.61}]$; bootstrap $P(\Delta\le0)<\num{0.001}$) that is stable to leaving out any single
+target; the six aminergic targets are themselves strongly co-correlated in docking
+(mean $|r|=\num{0.66}$ vs.\ \num{0.31} in experiment), which is why docking collapses to
+$\approx\!\num{1.8}$ even on this small panel. On a larger dense block
+(\num{212} compounds $\times$ \num{22} well-measured targets) we make the comparison
+\emph{symmetric}---matching the target count, the target identities, the row count and
+the missingness/imputation treatment---so that the dimensionality gap cannot be an
+artifact of matrix shape or preprocessing (Figure~\ref{fig:affdock}). Restricting docking
+to the \emph{same} \num{22} targets gives effective dimension \num{1.78} (PC1
+\SI{74}{\percent}); sub-sampling docking to the same \num{212} rows leaves it at \num{1.77}
+($[\num{1.60},\num{2.00}]$), and re-drawing random \num{22}-target subsets of the panel
+leaves it at \num{1.81} ($[\num{1.50},\num{2.12}]$)---neither target count, target
+composition nor row count lifts docking above $\approx\!2$. The experimental block on
+those \num{22} targets is higher-dimensional than docking under \emph{every} missing-data
+model, though its exact value depends on the imputation's rank bias---matrix completion
+(SoftImpute) \num{2.6}, pairwise-complete \num{4.5}, KNN \num{5.7}, probabilistic PCA
+\num{7.3}, multiple imputation (MICE) \num{8.6}, naive floor/median \num{8}--\num{10}
+(\S\,SI). We therefore anchor on \emph{model-free} estimates that require no imputation: a
+fully-observed sub-block has effective dimension \num{3.6} and the complete-data $74\times6$
+control above gives \num{3.73}, both roughly double docking's \num{1.8}; even the lowest
+(rank-biased) estimate, \num{2.6}, exceeds docking. The gap is therefore robust to the
+missing-data model. Crucially, the imputation does not
+\emph{create} this gap---it works against it: applying the experimental \SI{53}{\percent}-missing
+mask and the same floor-imputation to the genuinely rank-\num{1.8} docking block
+\emph{inflates} its estimate to \num{12.4}, whereas a rank-preserving KNN imputation
+leaves it at \num{1.6}, so no imputation scheme manufactures the gap. Either way real binding is several-fold
+higher-dimensional than docking, and its dimensions are \emph{interpretable target
+families}---aminergic GPCRs (PC1), 5-HT$_2$ receptors (PC2), opioid receptors
+$\delta/\kappa/\mu$ (PC4), monoamine transporters SERT/DAT/NET (PC3/PC5;
+Figure~\ref{fig:expfam}). Docking therefore does not merely fail to add predictive
+value---it \emph{substantially attenuates} the target-resolved dimensionality that real
+binding exhibits, retaining largely the general-affinity (docking-score) axis; this is
+also why inverse docking, although it shows \emph{weak but statistically detectable}
+enrichment over a frequency-matched null (mean rank-percentile \num{0.42} vs.\ \num{0.46},
+$p=2\times10^{-4}$; top-5 hit-rate \SI{20}{\percent}, enrichment \num{1.8}$\times$), remains
+too inaccurate and too target-dependent (median true-target rank \num{18} of \num{44}) for
+reliable causal-target identification (Supplementary). The loss is structural, not just dimensional: real binding resolves
+pharmacological families---within-family affinity correlation (\num{0.54}) is
+\num{1.8}$\times$ the between-family value (\num{0.30})---whereas docking shows little
+family structure, with near-equal within- and between-family correlations (\num{0.75}
+vs.\ \num{0.69}, ratio \num{1.1}), and its target-to-target relationship map is
+essentially \emph{uncorrelated} with the experimental one ($r=-\num{0.21}$;
+Figure~\ref{fig:famcmp}). Under the evaluated protocol, docking does not recover which
+targets are pharmacologically related.
+
+\emph{The dimensionality gap is not just assay noise.} A natural concern is that ChEMBL
+heterogeneity---mixed $K_i/K_d/$IC$_{50}$/EC$_{50}$, binding vs.\ functional assays, several
+species, inter-laboratory scatter---adds near-isotropic variance that inflates the
+experimental effective rank. We bound this two ways. First, a noise-injection calibration:
+adding isotropic Gaussian noise to the matched-22 docking matrix (eff dim \num{1.78})
+raises its effective dimension to \num{1.99} at noise SD $=0.25$ of the signal, \num{2.66}
+at $0.5$, reaches the model-free experimental level ($\approx\!\num{3.6}$--\num{3.7}) only at
+noise SD $\approx\!\num{0.7}$, and the KNN estimate \num{5.7} only at SD $\approx\!\num{1.0}$
+---that is, one would have to assume measurement noise of order half-to-all of the
+\emph{entire} docking signal to explain the gap by noise alone, far above realistic affinity
+reproducibility ($\sim$\num{0.3}--\num{0.5} log on a multi-log dynamic range). Second, and decisively, isotropic noise inflates rank by adding
+\emph{structureless} directions, whereas the experimental dimensions are coherent
+pharmacological families (within-family affinity correlation \num{0.54} vs.\ between-family
+\num{0.30}; Figure~\ref{fig:famcmp})---structure that noise cannot manufacture. Curated
+subsets confirm the signal is biological, not an artifact of pooling assay types: a
+homogeneous $K_i/K_d$ binding-only block (human, single-protein) has effective dimension
+\num{5.25} and an IC$_{50}$/EC$_{50}$-only block \num{3.92}---still \num{2}--\num{3}-fold
+above docking's \num{1.78}, and the panel is $>\!\SI{99}{\percent}$ human so species is not
+the driver (\S\,SI). Caveats: the larger dense-block comparison uses drug-rich
+ChEMBL versus non-drug acute-tox chemistry (the complete-data same-compound control removes
+this); we therefore phrase the experimental side as ``curated ChEMBL affinity profiles''
+and anchor the claim on the same-compound control and the model-free fully-observed sub-block
+rather than the sparse pairwise number.
+
+\begin{figure}[t]\centering
+\includegraphics[width=\textwidth]{figures/affinity_vs_docking.png}
+\caption{\textbf{Docking profiles are lower-dimensional than experimental binding (System 2).}
+Left: \emph{matched} comparison on the \emph{same} \num{22} targets with identical
+preprocessing---docking effective dimension \num{1.78} vs.\ the experimental affinity panel
+(model-free fully-observed sub-block \num{3.6}; \num{2.6}--\num{8.6} across imputation models,
+\S\,SI); the error bar spans the imputation range. Docking
+stays $\approx\!\num{1.8}$ at the matched row count ($N=\num{212}$) and across random
+\num{22}-target subsets (Results). Right: gold-standard control on the \emph{identical}
+\num{74} molecules and \num{6} co-measured targets with complete data---docking \num{1.83}
+vs.\ experimental \num{3.73}.}
+\label{fig:affdock}\end{figure}
+
+\begin{figure}[t]\centering
+\includegraphics[width=0.5\textwidth]{figures/experimental_families.png}
+\caption{\textbf{Real binding resolves target families that docking flattens (System
+2).} Leading principal-component loadings of the experimental affinity panel; the axes
+are coherent pharmacological families---aminergic GPCRs (PC1), 5-HT$_2$ receptors
+(PC2), opioid $\delta/\kappa/\mu$ (PC4), monoamine transporters (PC3/PC5). Docking
+represents this structure with a single molecular-size axis.}
+\label{fig:expfam}\end{figure}
+
+\begin{figure}[t]\centering
+\includegraphics[width=\textwidth]{figures/target_families_exp_vs_dock.png}
+\caption{\textbf{Docking attenuates target-relationship structure (System 2).} Affinity
+correlation between targets, same target order in both panels. Experimental binding
+(left) is textured---blocks of related targets (opioid, transporter, aminergic
+families); docking (right) is a near-uniform block (all targets correlate
+$\approx\!0.7$ regardless of family). Within-vs-between-family resolution ratio:
+experimental \num{1.8}, docking \num{1.1}; correlation between the two
+relationship maps $=-\num{0.21}$.}
+\label{fig:famcmp}\end{figure}
+
+\subsection{Docking reproduces native poses, but dimensionality is independent of redocking accuracy (System 2)}
+A central concern is whether the collapse reflects mis-parameterized docking rather than
+docking as such---a broken protocol would trivially yield a size signal. We validated the
+protocol geometrically by \emph{redocking each target's co-crystal ligand} and measuring
+RMSD to the crystallographic pose (AutoDock Vina; receptor, ligand and box taken from the
+same PDB entry; symmetry-aware RMSD). For the \num{37} panel targets with a drug-like
+co-crystal ligand the median redocking RMSD is \num{1.0}\,\AA{} (\SI{62}{\percent} within
+\num{2}\,\AA, \SI{84}{\percent} within \num{3}\,\AA; e.g.\ glucocorticoid
+receptor/dexamethasone \num{0.25}\,\AA, acetylcholinesterase/donepezil \num{0.37}\,\AA,
+GABA\textsubscript{A}/diazepam \num{0.37}\,\AA), with failures concentrated in large
+flexible ligands and membrane-protein sites (Figure~\ref{fig:redock}A). The poses are
+robust to protocol choices: re-docking under a $+3$\,\AA{} box-center shift, a larger
+\num{28}\,\AA{} box, and ligand protonation at pH \num{6.5} and \num{8.0} leaves every
+tested pose within \num{2}\,\AA{} of crystal (max \num{1.08}\,\AA). Redocking validates
+\emph{pose-finding}; affinity \emph{ranking} is a separate, weaker capability, and we test
+it directly. On a retrospective property-matched decoy-enrichment benchmark (MW- and
+logP-matched but topologically dissimilar decoys; decoys docked under the production
+protocol) docking shows weak-to-moderate, strongly target-dependent ranking power: median
+ROC-AUC \num{0.69} (range \num{0.33}--\num{0.89}; median EF\textsubscript{5\%} \num{2.2})
+across the \num{40} panel targets with sufficient ChEMBL actives and successful docking
+(Figure~\ref{fig:decoy}). The spread is the point: some targets enrich well (PDE3A
+\num{0.89}, M\textsubscript{1} muscarinic \num{0.88}, CCK\textsubscript{A} \num{0.87},
+PDE4D \num{0.80}) while \num{9} of \num{40} sit at or below chance (SERT \num{0.33},
+Ca\textsubscript{V}1.2 \num{0.37}, $\kappa$-opioid \num{0.47}, $\beta_1$-adrenergic
+\num{0.48}), consistent with the weak score--affinity agreement on compounds carrying a
+measured affinity (median Spearman $-\num{0.24}$ between score and pChEMBL;
+active-vs-inactive enrichment AUC \num{0.60}). Two further panel targets
+($\beta_2$-adrenergic and M\textsubscript{2} muscarinic) are excluded because Vina failed
+to dock most of their actives---a failure that itself reflects weak pocket-level
+discrimination rather than a loss of data. This benchmark is single-receptor and
+retrospective; a panel-wide \emph{cross-docking} and receptor-ensemble benchmark---which
+redocking does \emph{not} substitute for---remains the natural next test, and we
+accordingly scope the ranking conclusion to ``weak and target-dependent'' rather than
+uniformly poor.
+
+Importantly, per-target redocking accuracy was not associated with a target's contribution to the general axis. Across the
+37 validated targets, per-target redocking RMSD is uncorrelated with the target's loading
+on the general-binding axis (Spearman $+\num{0.13}$, $p=\num{0.44}$) and with its
+off-axis specificity ($-\num{0.13}$, $p=\num{0.44}$); accurately-redocked targets
+(mean $|$PC1 loading$|$ \num{0.149} for RMSD $<\num{1.5}$\,\AA) lie on the
+\emph{same} general axis as poorly-redocked ones (\num{0.161} for RMSD $>\num{3}$\,\AA;
+Figure~\ref{fig:redock}B). The low-dimensional structure therefore persists precisely where
+docking reproduces the crystal pose to a few tenths of an \AA{}: the collapse is not due
+to an inability of the protocol to reproduce native poses. We are careful about what
+redocking does and does not establish---it validates pose-finding, not affinity
+\emph{ranking} across chemically diverse ligands; ranking is addressed separately by the
+weak per-target discrimination above (median Spearman $-\num{0.24}$ between score and
+measured affinity, and the median decoy-enrichment ROC-AUC of \num{0.69} reported above).
+Neither high redocking accuracy nor weak ranking is sufficient to recover target-resolved
+dimensionality, and a full-panel decoy, cross-docking and receptor-ensemble benchmark
+remains the natural next step. We scope the conclusion
+to \emph{additive, fixed-receptor Vina/AutoDock-type scoring and this chemistry};
+ensemble/flexible-receptor, explicit-water or affinity-trained ML scoring are not excluded
+and are the natural next test.
+
+\begin{figure}[t]\centering
+\includegraphics[width=\textwidth]{figures/redock_validation.png}
+\caption{\textbf{Geometric docking validation (System 2).} (A) Redocking RMSD to the
+crystallographic pose per target (green $<\num{2}$\,\AA, amber \num{2}--\num{3}, red
+$>\num{3}$\,\AA): median \num{1.0}\,\AA, \SI{62}{\percent} within \num{2}\,\AA.
+(B) Per-target RMSD vs.\ the target's general-axis (PC1) loading is flat (Spearman
+$+\num{0.13}$, $p=\num{0.44}$): the low-rank collapse is independent of docking
+accuracy.}
+\label{fig:redock}\end{figure}
+
+\begin{figure}[t]\centering
+\includegraphics[width=0.85\textwidth]{figures/decoy_enrichment.png}
+\caption{\textbf{Property-matched decoy-enrichment benchmark (System 2).} Per-target
+ROC-AUC for ranking known ChEMBL actives above MW/logP-matched, topologically dissimilar
+decoys---both docked under the production protocol---across the \num{40} panel targets
+with sufficient actives and successful docking (sorted; error bars are bootstrap
+\SI{95}{\percent} CIs; dashed line = random, AUC \num{0.5}). Retrieval is weak-to-moderate
+and strongly target-dependent (median ROC-AUC \num{0.69}, median EF\textsubscript{5\%}
+\num{2.2}); \num{9} of \num{40} targets fall at or below chance.}
+\label{fig:decoy}\end{figure}
+
+\subsection{Docking adds no statistically supported predictive increment over molecular structure (System 2)}
+Under repeated ($5\times5$) Butina-cluster group cross-validation with all compared
+models on identical folds, neither whole-pocket nor residue-level docking improves a
+structure baseline (Table~\ref{tab:landscape}). The unit of statistical analysis is
+the fold; because repeated-CV folds are dependent (overlapping training sets, the same
+molecules tested across repeats), we do \emph{not} treat the \num{25} folds as
+independent but use the Nadeau--Bengio corrected-resampled-$t$ variance
+($\mathrm{se}^2=(1/n+\rho/(1-\rho))\,s^2$, $\rho=1/5$), which widens the intervals
+about three-fold; we report this corrected test throughout (the naive version is in
+the SI). The primary increment test is anchored on the two \emph{repeated}-CV gradient-boosting models (XGBoost and HistGradientBoosting); the graph network and frozen embedding reported below are \emph{secondary}, corroborating checks. We separate superiority/inferiority from practical equivalence, and use the 95\% CI as the primary bracket for the former. Under the primary Butina split the whole-pocket docking increment is small and non-positive, with a 95\% CI whose upper limit sits at essentially zero for both models (XGBoost $\Delta R^2=-\num{0.0071}$, 95\% CI $[-\num{0.0144},+\num{0.0001}]$; HistGradientBoosting $-\num{0.0102}$, $[-\num{0.0209},+\num{0.0006}]$)---so docking \emph{does not help} (95\% upper limit $\approx\!0$), although at this split the increment is not statistically inferior. The \emph{cleanest negative} comes from a stricter, lower-leakage split: under a Bemis--Murcko scaffold split (\num{2039} scaffold groups; median maximum train/test Tanimoto \num{0.44} vs.\ \num{0.55} for Butina) the structure baseline falls to $R^2=\num{0.49}$ (consistent with mild Butina-singleton leakage inflating it), and the docking increment is now \emph{significantly} negative---its 95\% CI excludes zero (XGBoost $\Delta R^2=-\num{0.012}$, 95\% CI $[-\num{0.023},-\num{0.001}]$). As a secondary equivalence check, both Butina increments are TOST-equivalent to zero at the $\pm0.02$ margin (equivalently, the 90\% CI lies within the margin and below zero: XGBoost $[-\num{0.0135},-\num{0.0008}]$, $p=1\times10^{-3}$; HGB $[-\num{0.0195},-\num{0.0008}]$, $p=0.04$). The equivalence verdict is margin-dependent in the
+expected way (XGBoost TOST $p=\num{0.22},\num{0.001},\num{1e-6}$ at margins
+$\pm\num{0.01},\pm\num{0.02},\pm\num{0.03}$): it holds at $\pm\num{0.02}$ and
+$\pm\num{0.03}$ but not at the strict $\pm\num{0.01}$, while the point estimate stays
+negative throughout---so docking does not help at any margin. Residue-level docking is the one block that is overtly \emph{detrimental}, and here the inferiority verdict \emph{is} statistically supported: its 95\% CI lies clearly below zero (XGBoost $\Delta R^2=-\num{0.033}$, 95\% CI $[-\num{0.039},-\num{0.026}]$; HGB $-\num{0.041}$, $[-\num{0.053},-\num{0.029}]$). We do not interpret the row-shuffle control
+($-0.098$) as positive evidence---it shows only that appending \num{47} uninformative
+columns degrades the model. Docking alone reaches $R^2\approx0.24$ and residue
+principal components alone $R^2<0$, against $\approx0.5$ for structure. As \emph{secondary}, corroborating checks on the
+\emph{same} folds, a D-MPNN (a single 5-fold pass; $R^2=0.50$; docking $\Delta R^2=-0.006$, paired-$t$ $p=0.67$, n.s.) and a
+frozen ChemBERTa embedding (frozen, $5\times5$ repeated CV; $0.45$; $+0.007$, not significant) give the same verdict---less powered than the gradient-boosting primary, but pointing the same way.
+Thus the same non-positive verdict holds under both the primary Butina split and the stricter scaffold split (full per-fold sweep in \S\,SI).
+For sensitivity, adding a genuinely informative block (16 ADMET descriptors) raises
+$R^2$ by $+0.011$ with a CI that \emph{excludes zero}: a \emph{detected} non-zero
+effect. We separate three statements the reader should keep distinct: (i) there is
+\emph{no positive observed increment} from docking (point estimate $\le0$; the 95\% upper confidence limit is $\approx0$ under the Butina split and entirely below zero under the stricter scaffold split)---strongly supported; (ii) the increment is \emph{practically
+equivalent to zero at the $\pm0.02$ margin}---margin-dependent (it holds at
+$\pm0.02$/$\pm0.03$ but not at the stricter $\pm0.01$, and the ADMET control shows a
+detectable effect can be smaller than $0.02$); (iii) we do \emph{not} claim docking is
+``useless''. Crucially, the no-increment result is not a model-capacity, fusion or
+regularization artifact. The decisive, tuning-\emph{independent} evidence is an
+orthogonalization test: a structure-only model leaves a residual that the docking features
+cannot predict out-of-fold (cross-validated $R^2=-\num{0.009}$;
+physico-chemistry-orthogonalized docking $-\num{0.008}$)---because this regresses the
+out-of-fold residual directly on docking, it does not depend on how any joint model is
+tuned. To probe a fusion artifact we also report (\S\,SI) an independently-tuned \emph{linear}
+baseline (Ridge with the regularization selected per fold for \emph{each} feature set, so the
+docking-augmented set has the same opportunity to regularize) with pooled out-of-fold RMSE
+and MAE. It is revealing: the linear model shows a \emph{tiny} positive increment from
+docking ($\Delta R^2=+\num{0.004}$, $\Delta$RMSE $-\num{0.002}$)---well below the $\pm0.02$
+margin and the ADMET positive control ($+\num{0.011}$)---which \emph{vanishes} under the
+stronger tree and graph baselines. The reason is exactly the structure-redundancy thesis:
+docking helps only a weak model (linear $R^2\approx\num{0.37}$) that has not itself
+extracted the size/lipophilicity axis from structure, whereas a capable model ($R^2\approx
+\num{0.5}$) already captures it, leaving docking nothing to add. The no-increment result is
+thus a property of the information, not of the fusion.
+
+\begin{table}[t]
+\centering
+\caption{\textbf{Model landscape (System 2).} $R^2$ of the structure baseline (95\% CI)
+and the docking increment $\Delta R^2$ (95\% CI in the cells; the 90\% CI is reported
+only for the equivalence/TOST context, in the footnotes). The \emph{primary} increment
+test is the two repeated-CV gradient-boosting rows (XGBoost, HistGradientBoosting);
+D-MPNN and ChemBERTa are \emph{secondary}, corroborating checks (a single 5-fold pass
+and a frozen embedding, respectively, and less powered). Superiority/inferiority verdicts
+use the 95\% CI. \emph{No model shows a statistically supported or practically meaningful
+positive increment}: the gradient-boosting whole-pocket point estimates are non-positive
+with 95\% upper limits $\approx\!0$ (docking does not help), and the only positive point
+estimate (ChemBERTa $+0.007$; Nadeau--Bengio 90\% CI $[-0.000,0.014]$ spans zero) is not
+significant. The cleanest negative is the stricter Bemis--Murcko scaffold split, where the
+whole-pocket 95\% CI excludes zero (XGBoost $-0.012$ $[-0.023,-0.001]$). Residue-level
+docking is reliably detrimental (95\% CI below zero). Equivalence (TOST) is a secondary
+check (footnotes).}
+\label{tab:landscape}
+\begin{tabular}{lccc}
+\toprule
+Model & $R^2$ structure [95\% CI] & $+$dock(47) $\Delta R^2$ [CI] & $+$residue-SVD $\Delta R^2$ \\
+\midrule
+XGBoost & $0.529\,[0.500,0.563]$ & $-0.0071\,[-0.0144,+0.0001]$ & $-0.033\,[-0.039,-0.026]$ \\
+HistGradientBoosting & $0.516\,[0.482,0.552]$ & $-0.0102\,[-0.0209,+0.0006]$ & $-0.041\,[-0.053,-0.029]$ \\
+D-MPNN (graph) & $0.504\,[0.45,0.56]^{\dagger}$ & $-0.006\,(\text{n.s.})^{\dagger}$ & --- \\
+ChemBERTa (frozen) & $0.45^{\dagger}$ & $+0.007\,[-0.000,0.014]^{\dagger}$ & --- \\
+\midrule
+\multicolumn{4}{@{}p{\textwidth}@{}}{\footnotesize Gradient-boosting rows: identical $5\times5$ Butina folds; bracketed intervals are the 95\% Nadeau--Bengio CI (the primary superiority/inferiority bracket); whole-pocket 95\% upper limits are $\approx0$ (does not help) and residue-level 95\% CIs lie entirely below zero (detrimental). For the equivalence/TOST context only, the 90\% dock CIs are XGBoost $[-0.0135,-0.0008]$, HGB $[-0.0195,-0.0008]$ (within $\pm0.02$ and below zero). No dock increment is significantly positive.}\\
+\multicolumn{4}{@{}p{\textwidth}@{}}{\footnotesize Butina group CV: \num{8150} clusters (source threshold), median size \num{1}, \SI{79}{\percent} singletons, largest \SI{0.3}{\percent} of compounds; held-out clusters are disjoint from training (no train--test cluster sharing).}\\
+\multicolumn{4}{@{}p{\textwidth}@{}}{\footnotesize $^{\dagger}$Secondary, corroborating checks (less powered than the repeated-CV gradient-boosting primary). D-MPNN: single 5-fold pass; $R^2$ is a 5-fold $t$ interval and the $\Delta R^2$ marker is the paired-fold test ($p{=}0.67$, n.s.). ChemBERTa: \num{5}$\times$\num{5} repeated-CV on the same folds; the bracketed ChemBERTa $\Delta R^2$ is a 90\% Nadeau--Bengio CI spanning zero (n.s.).}\\
+\multicolumn{4}{@{}p{\textwidth}@{}}{\footnotesize Secondary TOST: whole-pocket docking is equivalent to zero at $\pm0.02$ (XGBoost $p{=}1{\times}10^{-3}$, HGB $p{=}0.04$); residue-SVD is reliably below the margin.}\\
+\multicolumn{4}{@{}p{\textwidth}@{}}{\footnotesize \emph{Positive control:} a 16-feature ADMET block gives $\Delta R^2{=}{+}0.011$ $[0.003,0.019]$ (Nadeau--Bengio 90\% CI excludes zero; detected). \emph{Docking-only:} $R^2\approx0.24$; residue-SVD $R^2<0$; RMT-denoised dock $-0.003$.}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Where docking \emph{does} carry target signal (bounding the result)}
+The negative result is bounded, not universal, and we state the boundary in the main text.
+It rests on two \emph{split-independent} signals---neither is a per-endpoint
+cross-validation, so neither turns on the train/test split that drives the Tox21 result
+below---both small in absolute terms. First, inverse docking gives weak but
+\emph{statistically detectable} target retrieval over a frequency-matched null (mean
+rank-percentile \num{0.42} vs.\ \num{0.46}, $p=2\times10^{-4}$; top-5 hit-rate
+\SI{20}{\percent}, enrichment \num{1.8}$\times$; but median true-target rank still \num{18}
+of \num{44}). Second, a small \emph{engagement-selectivity} association with lethality
+survives controls (partial Spearman $+\num{0.067}$, under \SI{1}{\percent} of variance,
+detectable chiefly through the large sample; \S\,SI). On mechanism-matched
+\emph{experimental} Tox21 NR/SR assays (\num{928}-compound overlap), adding docking to
+fingerprints is null for the large majority of the \num{12} endpoints, and the few per-assay
+gains that reach significance are \emph{split-fragile}---no assay is significant under both
+cross-validation splits, and the apparent gains at panel-member assays appear only under the
+leakage-prone split (\S\,SI)---so we draw no per-assay boundary. The boundary is therefore
+modest: fixed-receptor docking carries weak, non-zero target signal at the level of
+\emph{aggregate retrieval and engagement selectivity}---statistically real but small---and
+shows no per-endpoint predictive gain robust across CV protocols. This is the constructive
+complement to the spectral diagnostic: a low effective dimension flags \emph{where}
+per-target interpretation is unsupported, not that docking is information-free.
+
+\section{Discussion}
+
+\paragraph{RMT as a routine pre-fit diagnostic.}
+The two systems differ in endpoint, label provenance, target count and docking
+granularity, yet give the same answer because the cause is structural: docking
+descriptors are deterministic functions of the ligand, mutually correlated
+through a dominant binding/lipophilicity factor, and therefore low-rank. The MP
+spectrum makes this measurable in seconds, before any model is fit. We recommend
+it as a standard reporting item: for any descriptor block offered as mechanistic,
+report the number of above-noise modes, their participation ratios, and the
+effective dimension. When the effective dimension is far below the nominal target
+count---here \num{1.83} for a 44-target panel---per-target SHAP or coefficient
+attributions are reading one collinear axis and should not be narrated as an AOP.
+This gives a cheap, a-priori complement to the cluster-level logP control of the
+source study\cite{nikitin2025} and to known warnings about benchmark memorization
+and hidden bias.\cite{wallach2018,sieg2019} We are careful about the claim's strength:
+a low effective dimension concentrates variance on a few axes but does not, by itself, prove
+that no usable information sits in a low-variance direction---a small mode can matter if
+it happens to align with the label. What we establish empirically is the conjunction of
+this concentration with the downstream nulls (no confirmable predictive increment;
+weak, non-specific target retrieval). The defensible statement is therefore that the
+panel's dominant variance does not support stable identification of independent
+per-target effects \emph{in these data and under this protocol}---not an absolute
+information-theoretic impossibility---so per-target attributions should not be narrated
+as an AOP without passing the diagnostic.
+
+\paragraph{Relation to prior random-matrix work, and what the diagnostic adds.}
+RMT has been used \emph{constructively} in ligand-based modeling: Lee
+et al.\cite{lee2016rmt,lee2019rmd} apply the Marchenko--Pastur law to the covariance of
+\emph{ligand descriptors} for molecules binding a single receptor, reading the above-MP
+eigenvectors as pharmacophore signal to predict affinity (and, in the discriminant
+variant, to separate actives from inactives). Our object and purpose differ. The object
+is a \emph{multi-target docking} block---one column per receptor, shared across all
+ligands---rather than a single-target ligand-descriptor matrix; the purpose is
+\emph{diagnostic and falsifiable} rather than predictive: we ask whether the per-target
+columns carry \emph{independent, target-resolved} information beyond ligand structure, and
+we couple the spectrum to a conditional predictive-increment test, a cluster-preserving
+null, and a packaged report. The diagnostic also delivers more than the summaries it might
+be mistaken for: a PCA scree plot, a mean inter-target correlation, a condition number or
+an entropy rank each \emph{describe} collinearity, but none supplies a calibrated null
+that separates genuine collective modes from sampling noise---the MP edge together with
+the permutation and block nulls and the effective-sample-size edge support it, while the
+definition-independent participation ratio licenses the central low-rank statement---a
+handful of modes, not forty-four, are above noise. We position the contribution as methodological: not a new
+affinity predictor, but a pre-fit check on whether a target-descriptor block can
+bear the mechanistic interpretation placed on it.
+
+\paragraph{Why docking panels are low-rank (a structural prediction).}
+The collapse is expected, not incidental. An additive docking score is a sum of
+ligand-centered interaction terms (van der Waals shape, hydrophobic desolvation, a few
+H-bonds) evaluated in a pocket; for a fixed ligand the dominant terms scale with
+ligand size and hydrophobicity and vary only modestly across pockets, so every column
+shares a large ligand-intrinsic factor. The diagnostic is then predictable: a panel's
+effective dimension should be $\approx\!1$ (the shared ligand factor) plus the number of
+genuinely distinct pocket geometries that modulate it---here $\approx\!2$, consistent
+with PC1 ($\SI{68}{\percent}$, $\approx$ mean binding) plus one minor contrast, and
+with a receptor's general-axis loading tracking its pocket exposure (pocket-volume
+correlation $+\num{0.51}$, 95\% CI $[\num{0.27},\num{0.69}]$).
+A larger panel raises rank only by adding spectrally distinct pockets, not columns.
+
+\paragraph{Within additive, fixed-receptor scoring, the bottleneck is the scoring
+function---not the structures or target count.} A natural proposal is to scale up---dock
+against many more targets, or use AlphaFold-quality receptor models. Within the regime
+we tested, three lines indicate this alone will not recover target resolution: adding
+targets leaves the rank unchanged (\num{44}$\to$\num{47}: rank \num{1.83}$\to$\num{1.88});
+finer structural detail does not help (the \num{7000}-residue per-residue representation
+is structure-redundant, and a task-tuned re-weighting of the Vina terms gains
+$<0.03$ AUC and nothing over structure); and \SI{61}{\percent} of the score variance is
+explained by molecular size and lipophilicity (with the remainder strongly tracking
+pocket exposure rather than target-resolved chemistry). Empirically this holds for two unrelated scoring functions
+(empirical Vina and the AutoDock4 force field, which agree target-for-target at
+$\rho=\num{0.73}$). We are explicit about the scope: all of our protocols are
+\emph{additive, rigid/fixed-receptor, single-structure} docking, and a single chemical
+domain. We therefore do \emph{not} claim the collapse is universal---it may be altered
+by ensemble docking, receptor flexibility, alternative protonation/tautomer states,
+explicit-solvent rescoring, or machine-learned scoring trained directly on affinity.
+The defensible conclusion is bounded: \emph{for Vina/AutoDock-like additive
+fixed-receptor scoring and this chemistry, enlarging the panel does not restore target
+dimensionality}; whether learned or physics-richer methods do is an open, testable
+question (a deep-learning re-scoring and co-folding test is the natural next step).
+Target-resolved binding demonstrably lives in the affinity itself (experiment, or
+affinity models trained on it; cf.\ the roughly-twofold-higher-rank experimental
+fingerprint).
+
+\paragraph{When target descriptors \emph{do} add value---a go/no-go rule.}
+The result is conditional and yields a usable checklist before treating a
+target-descriptor block as mechanistic: (i) its effective dimension should be a sizeable
+fraction of the target count (not $\approx\!2$ of \num{44}); (ii) the leading axis
+should survive regressing out ligand bulk/lipophilicity; and (iii) the block should
+show a positive predictive increment over a strong structural baseline (fingerprints/GNN)
+under structure-aware cross-validation---one whose confidence interval excludes zero and is
+not confined within a prespecified practical-equivalence region. A block failing all three---as this docking panel
+does---does not by itself provide sufficient predictive or mechanistic evidence for
+target-specific interpretation; a block that passes (e.g.\ a congeneric series or an experimental affinity panel where one
+target is varied deliberately) can legitimately carry target-resolved signal.
+
+\paragraph{Whole-pocket vs.\ residue granularity.}
+Our result is conditional, hence actionable. The residue-level representation is
+genuinely higher-dimensional (effective dimension $\approx\!98$ pooled), so the rank
+collapse is partly a consequence of summing residues into one pocket score. But
+the extra dimensionality is shape information redundant with structure and is
+non-predictive (Table~\ref{tab:landscape}); a panel can carry target-resolved
+signal only if its targets are spectrally separable \emph{and} not already
+implied by structure. The route to a positive result is to dock a drug-rich,
+matched-endpoint set in which the relevant target's binding is decoupled from
+ligand bulk---a design the present non-drug chemistry cannot support.
+
+\paragraph{Pharmacokinetics under the intravenous design.}
+Because the source LD\textsubscript{50} is intravenous (\SI{100}{\percent}
+bioavailability\cite{nikitin2025}), absorption is not the confounder; the
+unmodeled toxicodynamics are dominated by distribution, metabolism, clearance and
+intrinsic reactivity, consistent with the leading ADMET ``burden'' axis
+out-predicting any docking target. Progress in acute-toxicity ML therefore lies
+in label quality, calibrated/selective prediction and chemical coverage, with
+docking panels repurposed from predictors to (at most) annotations backed by
+independently validated labels and engagement-selectivity summaries---not
+target-resolved mechanism.
+
+\paragraph{Limitations.}
+The only experimental endpoint is LD\textsubscript{50}; MIE labels are in-silico
+(though calibrated to Tox21 at AUC \num{0.91}, with possible training overlap). The
+docking is geometrically validated above for targets with a co-crystal ligand; decoy
+enrichment, ensemble/flexible-receptor and explicit-solvent or ML-scoring variants are
+left to future work and bound the generality. We report raw-block controls alongside
+denoised ones so that no conclusion depends on the denoising step.
+
+\section{Conclusions}
+A random-matrix diagnostic, paired with a falsifiable negative control, shows
+across two independent systems that docking-descriptor blocks are low-rank,
+structure-redundant general-binding axes that, for the endpoints studied, show no
+statistically supported or practically meaningful positive predictive increment over ligand structure. On a published open antitarget resource,
+the 44-target panel collapses onto one dominant above-noise general-binding axis (PC1
+\SI{73}{\percent}) at effective dimension \num{1.83} (nominal 95\% cluster-bootstrap CI
+$[1.78,1.89]$)---a large mismatch between the \num{44} nominal targets and the
+$\approx\!2$ effective dimensions---with above-noise modes that survive both a
+marginal-preserving and a cluster-preserving permutation null and are transferable across
+target/family jackknives (the exact integer mode count is an auxiliary discrete result
+without exact Type-I control under heterogeneous clustering, \S\,SI); this axis is
+only partly explained by lipophilicity, three
+deliberately distinct hepatic targets fail to add a dimension, and---in the primary repeated-CV gradient-boosting models (XGBoost, HistGradientBoosting), corroborated by secondary single-pass D-MPNN and frozen-ChemBERTa checks---no tested model shows a statistically supported or practically meaningful positive predictive increment from docking over structure (whole-pocket 95\% upper confidence limits at $\approx\!0$, so docking does not help; under a stricter, lower-leakage Bemis--Murcko scaffold split the increment is the cleanest negative, its 95\% CI excluding zero, XGBoost $\Delta R^2=-\num{0.012}$ $[-\num{0.023},-\num{0.001}]$; residue-level scores are reliably detrimental; equivalence to zero at the $\pm\num{0.02}$ margin is a secondary check); an independent pesticide system reproduces the spectrum and the 0/12
+control, and an independent \num{58}-target Vina panel (DOCKSTRING) reproduces the
+low-dimensional collapse. We are careful to
+separate low rank and predictive redundancy (well supported) from absence of
+mechanism (not claimed): the precise statement is that docking gives no confirmable
+independent predictive contribution and no reliable causal-target identification
+for these endpoints. We formalize and extend the source study's own cautions,
+identify a small engagement-selectivity association and independently validated
+in-silico labels as what remains defensible, and recommend reporting the RMT
+spectrum, a permutation null and the effective dimension of any descriptor block before
+per-target mechanistic claims are made.
+
+\section*{Data and code availability}
+The acute-toxicity dataset and the docked 44-antitarget panel are openly available from
+the source study\cite{nikitin2025} (\texttt{github.com/chemagents/ld50-antitargets}); the
+experimental affinities are from ChEMBL (release noted in Methods). All analysis code
+(the RMT diagnostic and its packaged \texttt{rmt\_report} function, the missingness
+calibration, the cluster-preserving null and target/family jackknife, the zero-truncation
+sensitivity, the Nadeau--Bengio-corrected model landscape and residue-component sweep, the
+clustered target-fishing null, the scoring-invariance re-docking, the decoy-enrichment and
+matched experiment-vs-docking comparisons, the Tox21/hERG equivalence tests, and every
+figure script with the shared style module), together with the processed feature tables,
+the exact split indices, the docking configuration files and the ChEMBL harmonization
+script, are released in a public Git repository under a permissive open-source licence
+(MIT for code, CC-BY for derived data) and archived with a permanent Zenodo DOI; an
+anonymized snapshot is provided to reviewers at submission, and the raw
+intravenous-LD\textsubscript{50}/44-antitarget docking data are openly available from the
+source study\cite{nikitin2025}, and the \num{58}-target validation panel is the open
+DOCKSTRING dataset\cite{garciaortegon2022} (figshare DOI 10.6084/m9.figshare.16511577).
+Software versions and random seeds are listed in
+\S\,``Data curation''. \emph{[Author names, affiliations, ORCIDs, the repository URL and
+the Zenodo DOI are to be completed before submission; the anonymized review snapshot is
+available via the journal's confidential-link facility.]}
+
+\section*{Supporting Information}
+The Supporting Information is available free of charge and is provided as a separate
+document. It contains: the representation-dimensionality atlas; the robustness battery
+(zero-truncation sensitivity, cluster-preserving null, effective-sample-size edge,
+target/family jackknife, regression rigor); scoring/aggregation invariance and the
+AutoDock4 cross-check; the pooled residue-level spectrum and the residue-SVD budget sweep;
+per-target attribution controls; inverse-docking target-fishing; target-matched Tox21/hERG
+equivalence tests; the engagement-selectivity association; the exploratory reproducibility
+ceiling; the cluster-preserving-null calibration and pseudocode (Figure~\ref{fig:nullcal});
+and Supplementary Tables S1--S4. \emph{[For submission the Supporting Information is compiled as a standalone
+PDF, not appended to the main text.]}
+
+\section*{Author contributions}
+\emph{[To be completed: conceptualization, methodology, software, formal analysis,
+writing.]}
+
+\section*{Funding}
+\emph{[To be completed: grant numbers and funding bodies, or a statement that the research
+received no external funding.]}
+
+\section*{Competing interests}
+The authors declare no competing financial interest. \emph{[Confirm before submission.]}
+
+\section*{Acknowledgments}
+\emph{[To be completed.]} We thank the authors of the source acute-toxicity
+resource\cite{nikitin2025} and of DOCKSTRING\cite{garciaortegon2022} for releasing their
+data openly.
+
+\section*{TOC graphic}
+\emph{[A table-of-contents graphic (a 44/58-target docking matrix collapsing onto a single
+general-binding axis, with the effective-dimension readout) is provided as a separate
+file at submission.]}
+
+\begin{thebibliography}{99}
+\small
+\bibitem{nikitin2025} Nikitin, I.; Morgunov, I.; Safronov, V.; Kalyuzhnaya, A.;
+Fedorov, M. Towards Explainable Computational Toxicology: Linking Antitargets to
+Rodent Acute Toxicity. \emph{Pharmaceutics} \textbf{2025}, \emph{17}, 1573.
+\bibitem{marchenkopastur1967} Marchenko, V.~A.; Pastur, L.~A. Distribution of
+Eigenvalues for Some Sets of Random Matrices. \emph{Mat.\ Sb.} \textbf{1967},
+\emph{72}, 507--536.
+\bibitem{laloux1999} Laloux, L.; Cizeau, P.; Bouchaud, J.-P.; Potters, M. Noise
+Dressing of Financial Correlation Matrices. \emph{Phys.\ Rev.\ Lett.}
+\textbf{1999}, \emph{83}, 1467--1470.
+\bibitem{plerou2002} Plerou, V.; Gopikrishnan, P.; Rosenow, B.; Amaral, L.~A.~N.;
+Guhr, T.; Stanley, H.~E. Random Matrix Approach to Cross Correlations in
+Financial Data. \emph{Phys.\ Rev.\ E} \textbf{2002}, \emph{65}, 066126.
+\bibitem{bun2017} Bun, J.; Bouchaud, J.-P.; Potters, M. Cleaning Large
+Correlation Matrices: Tools from Random Matrix Theory. \emph{Phys.\ Rep.}
+\textbf{2017}, \emph{666}, 1--109.
+\bibitem{bowes2012} Bowes, J.; Brown, A.~J.; Hamon, J.; Jarolimek, W.; Sridhar,
+A.; Waldron, G.; Whitebread, S. Reducing Safety-Related Drug Attrition: The Use
+of In Vitro Pharmacological Profiling. \emph{Nat.\ Rev.\ Drug Discov.}
+\textbf{2012}, \emph{11}, 909--922.
+\bibitem{vinagpu2023} Ding, J.; Tang, S.; Mei, Z.; Wang, L.; Huang, Q.; Hu, H.;
+Ling, M.; Wu, J. Vina-GPU 2.0: Further Accelerating AutoDock Vina and Its
+Derivatives with Graphics Processing Units. \emph{J.\ Chem.\ Inf.\ Model.}
+\textbf{2023}, \emph{63}, 1982--1998.
+\bibitem{vina2010} Trott, O.; Olson, A.~J. AutoDock Vina. \emph{J.\ Comput.\
+Chem.} \textbf{2010}, \emph{31}, 455--461.
+\bibitem{ankley2010aop} Ankley, G.~T.\ et al. Adverse Outcome Pathways: A
+Conceptual Framework. \emph{Environ.\ Toxicol.\ Chem.} \textbf{2010}, \emph{29},
+730--741.
+\bibitem{allen2019} Allen, C.~H.; Mervin, L.~H.; Mahmoud, S.~Y.; Bender, A.
+Leveraging Heterogeneous Data from GHS Toxicity Annotations, Molecular and
+Protein Target Descriptors and Tox21 Assay Readouts to Predict and Rationalise
+Acute Toxicity. \emph{J.\ Cheminform.} \textbf{2019}, \emph{11}, 36.
+\bibitem{liu2023} Liu, J.\ et al. In Silico Off-Target Profiling for Enhanced
+Drug Safety Assessment. \emph{Acta Pharm.\ Sin.\ B} \textbf{2024}, \emph{14},
+2927--2941.
+\bibitem{yang2019} Yang, K.\ et al. Analyzing Learned Molecular Representations
+for Property Prediction. \emph{J.\ Chem.\ Inf.\ Model.} \textbf{2019}, \emph{59},
+3370--3388.
+\bibitem{xgboost2016} Chen, T.; Guestrin, C. XGBoost: A Scalable Tree Boosting
+System. \emph{Proc.\ 22nd ACM SIGKDD} \textbf{2016}, 785--794.
+\bibitem{admetlab3} Fu, L.\ et al. ADMETlab 3.0. \emph{Nucleic Acids Res.}
+\textbf{2024}, \emph{52}, W422--W431.
+\bibitem{boyles2020} Boyles, F.; Deane, C.~M.; Morris, G.~M. Learning from the
+Ligand. \emph{Bioinformatics} \textbf{2020}, \emph{36}, 758--764.
+\bibitem{sieg2019} Sieg, J.; Flachsenberg, F.; Rarey, M. In Need of Bias Control.
+\emph{J.\ Chem.\ Inf.\ Model.} \textbf{2019}, \emph{59}, 947--961.
+\bibitem{wallach2018} Wallach, I.; Heifets, A. Most Ligand-Based Classification
+Benchmarks Reward Memorization Rather than Generalization. \emph{J.\ Chem.\ Inf.\
+Model.} \textbf{2018}, \emph{58}, 916--932.
+\bibitem{tropsha2010} Tropsha, A. Best Practices for QSAR Model Development,
+Validation, and Exploitation. \emph{Mol.\ Inform.} \textbf{2010}, \emph{29},
+476--488.
+\bibitem{maggiora2006} Maggiora, G.~M. On Outliers and Activity Cliffs.
+\emph{J.\ Chem.\ Inf.\ Model.} \textbf{2006}, \emph{46}, 1535.
+\bibitem{horn1965} Horn, J.~L. A Rationale and Test for the Number of Factors in
+Factor Analysis. \emph{Psychometrika} \textbf{1965}, \emph{30}, 179--185.
+\bibitem{bujaeyuboglu1992} Buja, A.; Eyuboglu, N. Remarks on Parallel Analysis.
+\emph{Multivariate Behav.\ Res.} \textbf{1992}, \emph{27}, 509--540.
+\bibitem{zhughodsi2006} Zhu, M.; Ghodsi, A. Automatic Dimensionality Selection from
+the Scree Plot via the Use of Profile Likelihood. \emph{Comput.\ Stat.\ Data Anal.}
+\textbf{2006}, \emph{51}, 918--930.
+\bibitem{nadeau2003} Nadeau, C.; Bengio, Y. Inference for the Generalization Error.
+\emph{Mach.\ Learn.} \textbf{2003}, \emph{52}, 239--281.
+\bibitem{schuirmann1987} Schuirmann, D.~J. A Comparison of the Two One-Sided Tests
+Procedure and the Power Approach for Assessing the Equivalence of Average
+Bioavailability. \emph{J.\ Pharmacokinet.\ Biopharm.} \textbf{1987}, \emph{15},
+657--680.
+\bibitem{butina1999} Butina, D. Unsupervised Data Base Clustering Based on Daylight's
+Fingerprint and Tanimoto Similarity: A Fast and Automated Way to Cluster Small and
+Large Data Sets. \emph{J.\ Chem.\ Inf.\ Comput.\ Sci.} \textbf{1999}, \emph{39},
+747--750.
+\bibitem{bemismurcko1996} Bemis, G.~W.; Murcko, M.~A. The Properties of Known Drugs.
+1. Molecular Frameworks. \emph{J.\ Med.\ Chem.} \textbf{1996}, \emph{39},
+2887--2893.
+\bibitem{mendez2019} Mendez, D.\ et al. ChEMBL: Towards Direct Deposition of
+Bioassay Data. \emph{Nucleic Acids Res.} \textbf{2019}, \emph{47}, D930--D940.
+\bibitem{chithrananda2020} Chithrananda, S.; Grand, G.; Ramsundar, B. ChemBERTa:
+Large-Scale Self-Supervised Pretraining for Molecular Property Prediction.
+\emph{arXiv} \textbf{2020}, 2010.09885.
+\bibitem{eberhardt2021} Eberhardt, J.; Santos-Martins, D.; Tillack, A.~F.; Forli, S.
+AutoDock Vina 1.2.0: New Docking Methods, Expanded Force Field, and Python Bindings.
+\emph{J.\ Chem.\ Inf.\ Model.} \textbf{2021}, \emph{61}, 3891--3898.
+\bibitem{koes2013} Koes, D.~R.; Baumgartner, M.~P.; Camacho, C.~J. Lessons Learned in
+Empirical Scoring with smina from the CSAR 2011 Benchmarking Exercise. \emph{J.\
+Chem.\ Inf.\ Model.} \textbf{2013}, \emph{53}, 1893--1904.
+\bibitem{rdkit} Landrum, G.\ et al. RDKit: Open-Source Cheminformatics.
+\url{https://www.rdkit.org} (accessed 2025).
+\bibitem{pedregosa2011} Pedregosa, F.\ et al. Scikit-learn: Machine Learning in
+Python. \emph{J.\ Mach.\ Learn.\ Res.} \textbf{2011}, \emph{12}, 2825--2830.
+\bibitem{lee2016rmt} Lee, A.~A.; Brenner, M.~P.; Colwell, L.~J. Predicting
+Protein--Ligand Affinity with a Random Matrix Framework. \emph{Proc.\ Natl.\ Acad.\
+Sci.\ U.S.A.} \textbf{2016}, \emph{113}, 13564--13569.
+\bibitem{lee2019rmd} Lee, A.~A.; Brenner, M.~P.; Colwell, L.~J. Ligand Biological
+Activity Predicted by Cleaning Positive and Negative Chemical Correlations. \emph{Proc.\
+Natl.\ Acad.\ Sci.\ U.S.A.} \textbf{2019}, \emph{116}, 3373--3378.
+\bibitem{garciaortegon2022} Garc\'ia-Orteg\'on, M.; Simm, G.~N.~C.; Tripp, A.~J.;
+Hern\'andez-Lobato, J.~M.; Bender, A.; Bacallado, S. DOCKSTRING: Easy Molecular Docking
+Yields Better Benchmarks for Ligand Design. \emph{J.\ Chem.\ Inf.\ Model.} \textbf{2022},
+\emph{62}, 3486--3502.
+\bibitem{rfscore} Ballester, P.~J.; Mitchell, J.~B.~O. A Machine Learning Approach to
+Predicting Protein--Ligand Binding Affinity with Applications to Molecular Docking.
+\emph{Bioinformatics} \textbf{2010}, \emph{26}, 1169--1175.
+\bibitem{oddt} W\'ojcikowski, M.; Zielenkiewicz, P.; Siedlecki, P. Open Drug Discovery
+Toolkit (ODDT): A New Open-Source Player in the Drug Discovery Field. \emph{J.\ Cheminform.}
+\textbf{2015}, \emph{7}, 26.
+\end{thebibliography}
+
+\clearpage
+\beginsupplement
+\section*{Supplementary Information}
+\noindent Secondary analyses supporting the main text; figures/tables numbered S1, S2, \dots
+
+\begin{table}[t]\centering
+\caption{\textbf{Docking grid-box parameters (System 2).} Box centers (\AA, in each PDB's
+coordinate frame) for the \num{44}-target antitarget panel; all boxes are \num{30}\,\AA{}
+cubes. The three added hepatic targets (BSEP \texttt{8pm6}, FXR \texttt{6itm}, PXR
+\texttt{9fzj}) were docked with the identical \num{30}\,\AA{} protocol; their orthosteric
+centers are provided in the released configuration files (box-recovery from the deposited
+receptors failed for these three at analysis time).}
+\label{tab:boxes}
+\footnotesize
+\begin{tabular}{llc@{\hskip 1.5em}llc}
+\toprule
+PDB & gene & center $x,y,z$ & PDB & gene & center $x,y,z$ \\
+\midrule
+\texttt{1m2z} & NR3C1 & 27.2, 17.8, -0.1 & \texttt{6kpf} & CNR2 & 110.1, 111.8, 125.5 \\
+\texttt{1pbq} & GRIN1 & 21.7, 33.2, -30.5 & \texttt{6kux} & ADRA2A & -0.9, -7.7, -22.9 \\
+\texttt{1xoq} & PDE4D & 16.9, 24.3, 75.6 & \texttt{6lqa} & SCN5A & 130.1, 127.8, 136.2 \\
+\texttt{2rh1} & ADRB2 & -32.4, 5.6, 7.4 & \texttt{6pdj} & LCK & 1.2, -1.4, -11.1 \\
+\texttt{2vt4} & ADRB1 & 31.5, 19.2, -5.4 & \texttt{6x3x} & GABRA1 & 101.7, 112.8, 114.2 \\
+\texttt{2ydo} & ADORA2A & -30.8, 7.8, -22.7 & \texttt{6y1z} & HTR3A & 128.0, 128.0, 158.8 \\
+\texttt{2z5x} & MAOA & 37.9, 29.9, -15.3 & \texttt{7f8y} & CCKAR & 6.7, 22.8, 55.3 \\
+\texttt{3b66} & AR & 25.5, 3.0, 7.3 & \texttt{7kwe} & PDE3A & -22.1, -19.0, 39.8 \\
+\texttt{3kk6} & PTGS1 & -26.7, 47.5, 18.0 & \texttt{7ljd} & DRD1 & 94.2, 103.5, 81.7 \\
+\texttt{3ln1} & PTGS2 & 48.1, -33.8, 20.8 & \texttt{7wc9} & HTR2A & -27.1, -12.5, 142.5 \\
+\texttt{3rze} & HRH1 & 16.2, 32.8, 18.2 & \texttt{7xnk} & KCNQ1 & 121.7, 121.7, 100.6 \\
+\texttt{4djh} & OPRK1 & 4.1, -42.2, 62.0 & \texttt{7ym8} & ADRA1A & 138.1, 139.8, 152.6 \\
+\texttt{4ey7} & ACHE & -1.3, -50.8, 2.4 & \texttt{8e9y} & CHRM3 & 125.2, 119.2, 102.1 \\
+\texttt{4iar} & HTR1B & -11.2, -18.8, 19.9 & \texttt{8ef6} & OPRM1 & 121.8, 118.2, 131.0 \\
+\texttt{4mqs} & CHRM2 & -7.5, -11.9, -2.3 & \texttt{8fhs} & CACNA1C & 152.7, 158.7, 148.7 \\
+\texttt{4n6h} & OPRD1 & -6.3, -72.6, 69.1 & \texttt{8pjk} & HTR1A & 161.5, 171.9, 144.6 \\
+\texttt{5cxv} & CHRM1 & -9.1, -12.6, 36.7 & \texttt{8st0} & CHRNA4 & 218.0, 150.3, 179.1 \\
+\texttt{5i71} & SLC6A4 & -38.5, -17.8, 3.0 & \texttt{8wty} & SLC6A2 & 100.3, 111.0, 108.6 \\
+\texttt{5tvn} & HTR2B & -22.3, -20.8, 9.4 & \texttt{8xvk} & EDNRA & 153.9, 152.6, 167.7 \\
+\texttt{5u09} & CNR1 & 22.4, 0.1, -8.1 & \texttt{8yn3} & HRH2 & 97.7, 109.6, 82.3 \\
+\texttt{5va1} & KCNH2 & 83.9, 67.2, 86.2 & \texttt{9eo4} & SLC6A3 & 129.8, 125.8, 123.9 \\
+\texttt{6cm4} & DRD2 & 9.6, 6.9, -6.1 & \texttt{9uwl} & AVPR1A & 164.5, 121.5, -55.9 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection*{Synthetic calibration of the RMT diagnostic}
+To establish the operating characteristics of the effective-dimension procedure on data
+with the idiosyncrasies of a docking score matrix, we generated synthetic $N\times P$
+matrices with a \emph{known} number $k$ of independent latent factors, each loading on a
+random subset of columns, plus an optional rank-1 \emph{general-binding} confounder with
+all-positive loadings on every column (a molecular-bulk surrogate). We added i.i.d.\
+measurement noise---Gaussian, heavy-tailed ($t_3$) or skewed (log-normal)---and optionally
+applied positive-score clipping (zero-inflation), unequal column scales, and molecule
+clustering (cluster-correlated factor scores mimicking Butina families, with i.i.d.\ noise
+so that clustering induces pseudo-replication without changing signal strength). We then
+applied the \emph{identical} estimators used throughout (standardized-correlation spectrum;
+MP edge; participation-ratio effective dimension; Horn parallel-analysis retention, read as
+the leading run of eigenvalues above the per-rank 95th-percentile permutation null; molecule
+and Butina-cluster bootstrap). Panels (\num{44} columns, $N=\num{2000}$ unless noted; means
+over \num{50}--\num{250} replicates) are shown in Figure~\ref{fig:synthcal}.
+
+\textbf{(A) Rank recovery and confounder immunity.} The retained-mode count equals the true
+factor count for $k=\num{0},\num{1},\num{2},\num{4},\num{8}$ (recovered
+\num{0.1},\,\num{1.0},\,\num{2.0},\,\num{4.0},\,\num{8.0}). Critically, a \emph{single} strong
+confounder spanning all \num{44} columns is reported as one mode at effective dimension
+$\approx\!\num{1.4}$---not \num{44}---so a panel-wide bulk axis cannot be mistaken for many
+independent mechanistic targets (the central inferential risk of this study).
+\textbf{(B) False-positive control.} At $k=0$ (pure noise) the parallel-analysis null keeps
+the rate of spuriously retaining $\ge\!1$ mode at $\approx\!\SI{4}{\percent}$--\SI{8}{\percent}
+across Gaussian, heavy-tailed, clipped and unequally-scaled data, whereas the bare MP edge
+inflates to $\approx\!\SI{15}{\percent}$ under combined heavy tails and clipping. The
+permutation null---which preserves each column's exact marginal---is therefore the reliable
+retention rule for docking-like marginals, consistent with our main-text practice.
+\textbf{(C) Power.} For a single genuine factor, detection power rises with both the
+per-column signal-to-noise ratio and $N$, crossing \SI{80}{\percent} at SNR
+$\approx\!\num{0.15}$ ($N=\num{1500}$) and $\approx\!\num{0.22}$ ($N=\num{300}$) and saturating
+by SNR $\approx\!\num{0.3}$. At the antitarget panel's $N=\num{12651}$ any real per-target axis
+would be detected with power $\approx\!1$, so the observed $\approx\!2$--$3$ modes reflect the
+data, not limited sensitivity.
+\textbf{(D) Interval honesty.} Effective dimension is a nonlinear functional of (biased) sample
+eigenvalues, and the ordinary molecule (row) bootstrap captures only
+$\approx\!\SI{29}{\percent}$ of its true sampling standard deviation for i.i.d.\ data and
+$\approx\!\SI{22}{\percent}$ under clustering---i.e.\ it materially \emph{under}-states
+uncertainty. A Butina-cluster bootstrap (resampling whole clusters) recovers
+$\approx\!\SI{80}{\percent}$ of the true standard deviation. We therefore report
+cluster-bootstrap effective-dimension intervals in the main text. (Effective dimension also
+carries a mild downward finite-sample bias, e.g.\ \num{1.68} at $N=\num{2000}$ vs.\ \num{1.82}
+asymptotically in this regime; it is negligible at $N=\num{12651}$.)
+
+\begin{figure}[t]\centering
+\includegraphics[width=\textwidth]{figures/rmt_synthetic_validation.png}
+\caption{\textbf{Synthetic calibration of the effective-rank diagnostic.}
+\textbf{(A)} Recovered mode count vs.\ true number of latent factors $k$ (participation
+ratio, PR, annotated); a single confounder spanning all \num{44} columns reads as one mode
+(PR $\approx\!\num{1.4}$), not \num{44}. \textbf{(B)} False-positive rate at $k=0$ for the
+Marchenko--Pastur edge vs.\ the column-permutation parallel-analysis null, across data
+pathologies; the MP edge over-detects under heavy tails/clipping while parallel analysis
+stays near the nominal \SI{5}{\percent}. \textbf{(C)} Power to detect one weak factor vs.\
+per-column signal-to-noise ratio, for $N=\num{300}$ and $N=\num{1500}$. \textbf{(D)} Fraction
+of the true sampling standard deviation of effective dimension captured by the bootstrap
+(\num{1.0} = honest): the row bootstrap captures $\approx\!\SI{25}{\percent}$--\SI{30}{\percent},
+the Butina-cluster bootstrap $\approx\!\SI{80}{\percent}$ (95\%-CI coverage in parentheses).}
+\label{fig:synthcal}
+\end{figure}
+
+\subsection*{Docking is uniquely low-rank among molecular representations (System 2)}
+Is the low-dimensional collapse special to docking, or do all molecular descriptor blocks
+look this way? We applied the identical diagnostic (effective dimension, bootstrap CI) to
+six representations of the \emph{same} \num{12651} molecules
+(Figure~\ref{fig:atlas}). The 44-target docking panel has the \emph{lowest absolute}
+effective dimension (\num{2.0}) and the \emph{highest} PC1 concentration
+(\SI{68}{\percent}) of any block. By contrast, Morgan fingerprints carry an effective
+dimension of \num{901} (of \num{2048}), RDKit 2D descriptors \num{21}, a frozen ChemBERTa
+embedding \num{18}, and the \num{37}-feature ADMET block \num{13}---each spreads
+variance over many independent directions (PC1 $\le\SI{20}{\percent}$). Docking is
+not representative of molecular descriptors in general; it is the one block that
+compresses to essentially a single axis. This sharpens the negative claim and
+re-purposes the diagnostic as a general pre-fit check: report a descriptor
+block's effective dimension before attributing per-feature mechanism.
+
+\begin{figure}[t]\centering
+\includegraphics[width=0.82\textwidth]{figures/rmt_atlas.png}
+\caption{\textbf{Representation-dimensionality atlas (System 2).} Participation-ratio
+effective dimension vs.\ nominal dimension $P$ for six descriptor blocks on the same
+\num{12651} molecules. The docking panel (red) sits lowest in absolute effective
+dimension ($\approx\!2$); fingerprint, embedding, RDKit-2D and ADMET blocks retain many
+independent directions. Dashed line: no redundancy (effective dimension $=P$).}
+\label{fig:atlas}\end{figure}
+
+\subsection*{Cluster-preserving null: definition, pseudocode, and calibration (System 2)}
+The cluster-preserving (block) null permutes, for each target column \emph{independently}, the
+\emph{order} of whole Butina-cluster value-blocks, leaving each cluster's values contiguous:
+
+\begin{verbatim}
+Input: X (N x P); Butina cluster label g(i) for each molecule i (C clusters)
+for each column j in 1..P:                  # drawn independently across columns
+    u <- Uniform random key per cluster     # random cluster order
+    rows <- argsort_stable( u[g] )          # group rows by cluster, in random order
+    Xnull[:, j] <- X[rows, j]               # re-stack column j's whole cluster blocks
+return spectrum( standardize(Xnull) )       # 95th pct over >=300 draws
+\end{verbatim}
+
+\noindent This preserves each column's exact marginal and its within-cluster value-blocks
+(the per-column, \emph{univariate} within-cluster structure, including the
+effective-sample-size reduction from chemically similar molecules); because the cluster order
+is drawn independently per column it destroys cross-column row alignment and therefore does
+\emph{not} preserve the cross-column (multivariate) within-cluster covariance. It is thus a
+marginal/within-column null, strictly harder to beat than the i.i.d.\ Horn null, not a
+multivariate-covariance-preserving null. We calibrated both nulls on synthetic
+$N{=}\num{2000}\times P{=}\num{44}$ panels whose cluster sizes are sampled from the
+\emph{actual} Butina distribution (\num{8150} clusters / \num{12651} molecules;
+within-cluster docking variance set to the empirical $\approx\!\SI{7}{\percent}$), using the
+largest-eigenvalue test (reject if observed $\lambda_1$ exceeds the null's 95th percentile)
+to avoid the family-wise inflation of a per-rank mode count (Figure~\ref{fig:nullcal}). With
+no clustering all nulls give a calibrated $\alpha\!\approx\!\num{0.06}$. Under chemical
+clustering the i.i.d.\ Horn null becomes severely anti-conservative (largest-eigenvalue
+false-positive rate $\to\!\num{1.0}$, declaring $\sim\!\num{5}$--\num{9} spurious modes).
+Two caveats temper the cluster-aware alternatives: at realistic \emph{heterogeneous} cluster
+sizes the largest-eigenvalue false-positive rate of the block null \emph{and} of the
+effective-sample-size MP edge also approaches \num{1.0} (the cluster count over-states
+$N_{\mathrm{eff}}$ when about half the molecules are singletons), and under a high-rank
+cluster nuisance (independent random cluster means, $k{=}0$) the block null still
+over-declares $\approx\!\num{3.9}$ modes. What the block null \emph{does} deliver is
+(i) a large reduction in the i.i.d.\ null's mode over-counting (e.g.\ \num{1.7} vs.\ \num{8.8}
+declared modes under dense clustering at $k{=}0$) and (ii) accurate recovery of the true
+factor count on panels with a genuine low-rank cluster-correlated factor
+($k{=}1\!\to\!\num{1.6}$, $k{=}3\!\to\!\num{3.0}$); the edge is calibrated only under
+near-homogeneous clustering (false-positive rate \num{0.16}). We therefore do not rest
+inference on the exact above-noise mode count, but on the definition-independent
+participation-ratio conclusion ($\approx\!2\!\ll\!P$, one dominant mode), with the block
+null and edge as supporting sensitivity checks.
+
+\begin{figure}[t]\centering
+\includegraphics[width=0.92\textwidth]{figures/null_calibration.png}
+\caption{\textbf{Calibration of the cluster-preserving null (System 2).} (A) Largest-eigenvalue
+false-positive rate with no genuine cross-target factor: all three nulls are calibrated
+($\alpha$) absent clustering; under real-panel clustering the i.i.d.\ Horn null, the block
+null \emph{and} the effective-$N$ MP edge are all anti-conservative (false-positive rate
+$\approx\!1$), while under near-homogeneous (dense) clustering only the edge is calibrated.
+(B) Declared modes vs.\ the true latent factor count: for $k\!\ge\!1$ the block null tracks
+the truth ($1\!\to\!\num{1.6}$, $3\!\to\!\num{3.0}$) and sharply reduces the i.i.d.\ null's
+over-counting, but at $k{=}0$ (pure high-rank cluster nuisance) it still over-declares
+($\approx\!\num{3.9}$).}
+\label{fig:nullcal}
+\end{figure}
+
+\subsection*{Robustness battery: censoring, nulls, effective sample size and panel composition (System 2)}
+We collect here the controls behind the main-text claim that the effective dimension
+$\approx\!\num{1.83}$ is not an artifact of preprocessing, the noise model, chemical
+dependence or panel composition.
+
+\paragraph{Score-censoring (zero-truncation) sensitivity.} The source pipeline sets
+positive Vina scores to zero. In our analysis file this censoring is negligible: only
+\SI{0.02}{\percent} of the $\num{12651}\times\num{44}$ panel entries are zero/positive,
+and the most-censored single target (the small-pocket M2 muscarinic receptor,
+\texttt{4mqs}) reaches just \SI{0.4}{\percent}. Consistent with this, the effective
+dimension is invariant to how the censoring is treated (Table~\ref{tab:zerotrunc}):
+clipping positives to zero, retaining raw scores, treating censored entries as missing
+and mean-imputing, or dropping the \num{107} compounds carrying any censored entry all
+give effective dimension \num{1.81}--\num{1.83} (PC1 \SI{73}{\percent}--\SI{74}{\percent}).
+Only dropping the most-censored decile of \emph{targets} moves it (to \num{1.60}), and in
+the direction of \emph{lower} rank. The collapse is therefore not manufactured by the
+censoring mechanism.
+
+\begin{table}[t]\centering
+\caption{\textbf{Zero-truncation sensitivity (System 2).} Effective dimension and PC1
+fraction of the 44-target panel under alternative treatments of the source's
+positive-score censoring. The estimate is essentially unchanged.}
+\label{tab:zerotrunc}
+\begin{tabular}{lcc}
+\toprule
+Treatment of censored scores & eff.\ dim. & PC1 \\
+\midrule
+Clip positives to zero, mean-impute NaN (baseline) & \num{1.83} & \SI{73}{\percent} \\
+Retain raw (uncensored) scores & \num{1.83} & \SI{73}{\percent} \\
+Censored entries $\to$ missing $\to$ mean-impute & \num{1.83} & \SI{73}{\percent} \\
+Drop compounds with any censored entry ($n=\num{12544}$) & \num{1.81} & \SI{74}{\percent} \\
+Drop most-censored decile of targets ($n=\num{40}$) & \num{1.60} & \SI{79}{\percent} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{A cluster-preserving null and an effective-sample-size edge.} The main-text
+parallel-analysis null permutes each column independently, which destroys the
+chemical-similarity dependence between molecules and could make the null too easy to
+beat. We therefore add a \emph{cluster-preserving} (block) null that permutes, per column, the
+order of whole Butina-cluster value-blocks, retaining each column's exact marginal and its
+per-column (univariate) within-cluster value-blocks while destroying cross-cluster alignment
+(it does not preserve the cross-column multivariate within-cluster covariance, and its own
+Type-I calibration is characterized above). Three observed modes exceed the 95th-percentile
+of this stricter null (the same three that
+exceed the i.i.d.\ null), and the null spectrum is itself near full rank (effective
+dimension \num{43.8} of \num{44}). Independently, recomputing the Marchenko--Pastur edge
+with the \emph{effective} sample size---the \num{8150} Butina clusters rather than the
+\num{12651} molecules ($\lambda_+=\num{1.15}$)---still leaves three modes above the edge.
+The supra-null mode count is thus robust to both the dependence structure and a
+conservative sample-size correction.
+
+\paragraph{Target- and family-jackknife (transferability).} To test whether the low rank
+is specific to this exact panel, we recompute the effective dimension under jackknives:
+leaving out each single target in turn gives \num{1.76}--\num{1.85} (median \num{1.85}),
+leaving out each whole pharmacological family (muscarinic, adrenergic, dopaminergic,
+serotonergic, histaminergic, opioid, cannabinoid, transporter, ion-channel, nuclear,
+enzyme, peptide-GPCR) gives \num{1.70}--\num{1.91}, and \num{500} random \num{22}-target
+half-panels give \num{1.81} (95\% CI $[\num{1.53},\num{2.13}]$). No single target, family
+or panel sub-composition is responsible for the collapse.
+
+\paragraph{What the general axis is---regression rigor.} Per molecule, the PC1 score is
+well explained by the seven physicochemical descriptors both in-sample
+($R^2=\num{0.465}$) and out-of-sample (5-fold $R^2=\num{0.463}$, adjusted $R^2=\num{0.465}$;
+$n=\num{12651}$, $p=\num{7}$): a robust, non-overfit association. Per target, the
+general-axis loading versus binding-pocket geometry is a \emph{small-$n$} regression
+(\num{36} targets, \num{13} geometry descriptors) and we treat it cautiously: the
+in-sample multivariate $R^2=\num{0.447}$ is optimistic (adjusted $R^2=\num{0.121}$;
+leave-one-out out-of-sample $R^2=-\num{0.01}$ for OLS, $-\num{0.14}$ for ridge), so the
+defensible statement is the single robust univariate association---pocket \emph{volume}
+correlates $+\num{0.514}$ with general-axis loading (bootstrap 95\% CI
+$[\num{0.27},\num{0.69}]$). Accordingly, the multivariate ``$R^2\approx0.45$'' is reported in
+the main text as in-sample only, and the pocket-exposure claim rests on the volume
+correlation.
+
+\subsection*{Assay-heterogeneity controls for the experimental comparison (System 2)}
+To rule out that the experimental panel's higher effective dimension is an artifact of
+mixed assay types, species or inter-laboratory noise, we re-queried ChEMBL retaining the
+assay metadata (\num{194656} of the harvested activity records are \emph{Homo sapiens}; type
+counts $K_i$ \num{90003}, IC$_{50}$ \num{76741}, EC$_{50}$ \num{25386}, $K_d$ \num{2526})
+and recomputed the KNN-imputed effective dimension on homogeneous subsets
+(Table~\ref{tab:assay}). Restricting to a single binding-assay measurement type leaves the
+experimental panel \num{2}--\num{3}-fold higher-dimensional than docking: $K_i/K_d$
+binding-only (human, single-protein) gives effective dimension \num{5.25}
+(\num{175}$\times$\num{19}) and IC$_{50}$/EC$_{50}$-only \num{3.92}
+(\num{88}$\times$\num{15}), versus docking's \num{1.78} on the matched targets; the
+human-only block is identical to the full block because the data are
+$>\!\SI{99}{\percent}$ human. Pooling assay types adds only modest dispersion
+(\num{5.25}$\to$\num{6.85}). Independently, a noise-injection calibration shows that
+reproducing the model-free experimental level ($\approx\!\num{3.7}$) from docking by isotropic
+measurement noise alone would require a noise standard deviation $\approx\!\num{0.7}$ of the
+signal (and the KNN \num{5.7} estimate, $\approx\!\num{1.0}$)
+(signal-to-noise ratio $\approx\!1$; eff.\ dim.\ \num{1.78}$\to$\num{1.99}$\to$\num{2.66}
+at noise SD $0.25/0.5$), far beyond realistic affinity reproducibility---and, unlike real
+binding, such noise produces no pharmacological-family block structure. The dimensionality
+gap is therefore biological signal, not assay heterogeneity.
+
+\begin{table}[t]\centering
+\caption{\textbf{Assay-type and species controls (System 2).} Imputation-robust (KNN)
+effective dimension of the experimental affinity block on curated, homogeneous subsets, vs.\
+matched-target docking. Even a single binding-assay type leaves experiment
+\num{2}--\num{3}$\times$ higher-dimensional than docking.}
+\label{tab:assay}
+\begin{tabular}{lccc}
+\toprule
+Experimental subset & compounds $\times$ targets & eff.\ dim. & PC1 \\
+\midrule
+All types (pooled) & $\num{212}\times\num{22}$ & \num{6.85} & \SI{33}{\percent} \\
+$K_i/K_d$ binding-only (human) & $\num{175}\times\num{19}$ & \num{5.25} & \SI{39}{\percent} \\
+IC$_{50}$/EC$_{50}$-only & $\num{88}\times\num{15}$ & \num{3.92} & \SI{47}{\percent} \\
+\midrule
+Docking (matched targets) & up to $\num{12651}\times\num{22}$ & \num{1.78} & \SI{74}{\percent} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection*{Model-fusion robustness: linear baselines and pooled error (System 2)}
+To verify that the no-increment result is not an artifact of tree-model hyperparameters or
+of giving the docking-augmented set less effective regularization, we repeat the comparison
+with a linear model under the \emph{same} Butina group cross-validation, tuning the ridge
+penalty independently for each feature set (inner-holdout selection per fold) and reporting
+\emph{pooled} out-of-fold metrics. The structure-only linear model reaches
+$R^2=\num{0.370}$ (RMSE \num{0.582}, MAE \num{0.420}); adding the \num{47}-target docking
+block changes this to $R^2=\num{0.374}$ (RMSE \num{0.580}, MAE \num{0.419}), an increment of
+$\Delta R^2=+\num{0.004}$ ($\Delta$RMSE $=-\num{0.002}$, $\Delta$MAE $=-\num{0.001}$). This
+small positive increment is below the $\pm\num{0.02}$ practical margin and below the ADMET
+positive control ($+\num{0.011}$), and it does not appear for the stronger non-linear
+baselines (XGBoost/HGB/D-MPNN, $R^2\approx\num{0.5}$; Table~\ref{tab:landscape}). The
+pattern is diagnostic rather than contradictory: docking adds a little only to a model too
+weak to have already extracted the size/lipophilicity axis from structure, and nothing once
+the baseline captures that axis---precisely the behavior expected of a structure-redundant
+general-binding descriptor. The tuning-independent orthogonalization test (docking cannot
+predict the structure-only out-of-fold residual, cross-validated $R^2=-\num{0.009}$) is
+consistent with this reading.
+
+\subsection*{The collapse is invariant to the scoring/aggregation choice (System 2)}
+A natural objection is that the redundancy reflects one scoring choice rather than
+docking itself. It does not. Re-deriving the 44-panel from the per-residue energy
+matrices with different per-target score definitions---the residue total (the Vina
+score), the residue mean, or the sum of the five most favorable residues---each
+yields effective dimension $\approx\!\num{2.3}$ with PC1 \num{59}--\num{66}\,\%, and
+the resulting general axes mutually correlate $|\rho|\ge\num{0.74}$; only a
+degenerate ``single best residue'' score rises to effective dimension \num{6}. The low-rank collapse
+is a property of the binding representation, not of one score aggregation. It is also
+robust to the scoring \emph{physics} in a bounded check: re-docking a 48-compound sample
+against all 43 targets with the AutoDock4 force field (smina\cite{koes2013} \texttt{ad4\_scoring}:
+explicit 12-6 Lennard-Jones, Coulombic electrostatics and desolvation---a functional form
+unrelated to Vina's empirical Gaussian terms) reproduces the Vina scores nearly
+target-for-target (per-target correlation median $\num{0.71}$, bootstrap 95\% CI over
+compounds $[\num{0.61},\num{0.80}]$, \SI{93}{\percent} of targets $>\num{0.5}$). We are
+explicit about scope: this is a 48-compound robustness check, the AD4 panel effective
+dimension is not reliably estimable at $N<P$ and is not quoted, and a broad claim that
+the collapse is a property of additive scoring \emph{in general} would need a larger,
+full-spectrum AD4 matrix. Within the additive, fixed-receptor scoring we tested, the
+behavior is consistent across two unrelated \emph{empirical} functions rather than specific
+to Vina's parameterization. We also tested a \emph{machine-learning} scoring function from
+an unrelated paradigm: re-docking a cluster-diverse, MW-spanning \num{41}-compound sample
+into \num{14} diverse targets (nuclear receptors, soluble enzymes, aminergic and peptide
+GPCRs, an ion channel, a transporter) with smina and rescoring every pose with
+RF-Score~v1\cite{rfscore,oddt}---a random forest on protein--ligand close-contact
+descriptors trained on PDBbind v2016 crystal complexes, mechanistically unrelated to Vina's
+additive empirical terms. The RF-Score panel is itself strongly low-rank (participation-ratio
+effective dimension \num{1.42}, bootstrap 95\% CI $[\num{1.25},\num{1.70}]$, PC1
+\SI{84}{\percent}; for \num{14} columns an independent panel would give $\approx\!\num{10.7}$),
+statistically indistinguishable from the Vina panel on the same ligand--target subset
+(\num{1.25}), with its PC1 aligned to both the shared-pose Vina PC1 ($|r|=\num{0.72}$) and the
+independent-software production GPU-Vina PC1 ($|r|=\num{0.69}$). A second, larger check
+addresses the shared-pose concern by generating poses with a \emph{different} search---smina's
+Vinardo scoring function---rather than Vina: rescoring \num{35} ligands docked into \num{20}
+diverse targets with RF-Score again yields a strongly low-rank panel (participation-ratio
+effective dimension \num{1.81} of \num{20}, bootstrap 95\% CI $[\num{1.47},\num{2.44}]$,
+PC1 \SI{74}{\percent}; aligned with the Vina panel, $|r|=\num{0.81}$), so the collapse
+survives non-Vina pose generation as well as ML scoring. Two caveats remain: pose generation
+is fixed-receptor throughout (ensemble/flexible-receptor sampling is left open), and the
+shared dominant axis is largely molecular size (PC1 vs.\ MW $|r|\approx\num{0.7}$--\num{0.77};
+the cross-scorer PC1 alignment falls to \num{0.36} once MW is partialled out), with RF-Score
+applied out-of-domain on the membrane targets, so we read it as an independent probe of
+\emph{rank structure} only, not as calibrated affinity. That mechanistically unrelated ML
+scoring on non-Vina poses nonetheless reproduces the low-rank collapse along the same
+size-dominated axis indicates the collapse reflects the docking-panel representation rather
+than any one scoring function or pose-generation search.
+
+\subsection*{Residue granularity is richer but still structure-redundant (System 2)}
+Whole-pocket aggregation is itself part of what destroys dimensionality. The
+per-residue energy matrices are genuinely higher-dimensional: per protein the
+effective dimension is $\approx\!18$ (median; \num{24} signal modes, PC1 $\approx\!15
+\percent$), and pooled across \num{47} targets (\num{7168} residue descriptors;
+\num{7205} raw, 37 zero-variance columns dropped) there are \num{384} signal
+modes and an effective dimension of \num{98}
+(Figure~\ref{fig:residue_spectrum}). But this dimensionality is van der Waals
+pocket-shape information, not target-resolved toxicodynamics, and it is redundant
+with molecular structure: residue principal components alone are non-predictive
+of LD\textsubscript{50} ($R^2<0$; Table~\ref{tab:landscape}), and the pesticide
+system shows the residue block failing the negative control 12/12. Thus the
+single whole-pocket score practitioners actually use discards most of the
+residue-level structure (rank \num{98}$\to$\num{2}) while retaining none of the
+target resolution.
+
+\paragraph{The negative result holds across SVD budgets.} Because the residue block has
+\num{384} above-noise modes, a single \num{200}-component summary could in principle miss
+a rescuing direction. It does not. Sweeping the truncated-SVD budget
+$k\in\{25,50,100,200,384\}$ (one leak-free, train-fit SVD per Butina fold; XGBoost on
+structure$+$residue-SVD vs.\ structure) leaves the increment negative at \emph{every}
+budget and in \emph{every} fold (Table~\ref{tab:ressweep}): $\Delta R^2$ goes from
+$-\num{0.010}$ at $k=\num{25}$ to $-\num{0.036}$ at $k=\num{384}$ (0/5 positive folds
+throughout), i.e.\ adding more residue components makes the model monotonically
+\emph{worse}, not better. The residue block's extra dimensionality is pocket-shape
+information already implied by ligand structure, and no component budget converts it into a
+predictive increment.
+
+\begin{table}[t]\centering
+\caption{\textbf{Residue-SVD budget sweep (System 2).} Increment of structure$+$residue-SVD
+over the structure-only baseline ($R^2=\num{0.525}$) under Butina-cluster group 5-fold CV
+(XGBoost), as a function of the truncated-SVD component budget $k$. The increment is
+negative at every budget and in every fold, and worsens monotonically with $k$.}
+\label{tab:ressweep}
+\begin{tabular}{cccc}
+\toprule
+$k$ components & struct$+$residue $R^2$ & $\Delta R^2$ vs.\ structure & folds with $\Delta R^2>0$ \\
+\midrule
+\num{25}  & \num{0.515} & $-\num{0.010}$ & 0/5 \\
+\num{50}  & \num{0.507} & $-\num{0.018}$ & 0/5 \\
+\num{100} & \num{0.505} & $-\num{0.021}$ & 0/5 \\
+\num{200} & \num{0.496} & $-\num{0.029}$ & 0/5 \\
+\num{384} & \num{0.489} & $-\num{0.036}$ & 0/5 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.82\textwidth]{figures/rmt_residue_pooled_spectrum.png}
+\caption{\textbf{Residue-level docking, pooled spectrum (System 2).} \num{7168}
+residue descriptors across \num{47} targets; \num{384} signal modes
+(\SI{78}{\percent} of variance), effective dimension \num{98}. Richer than the
+whole-pocket panel, but still structure-redundant and non-predictive
+(Table~\ref{tab:landscape}).}
+\label{fig:residue_spectrum}
+\end{figure}
+
+\subsection*{Per-target attributions are unreliable for endpoint prediction and
+causal-target identification (System 2)}
+We stress the distinction the diagnostic forces: descriptor-space \emph{target
+structure can exist}---in System 1 the leading eigenmodes are target-localized
+(mode 1 is \SI{97.5}{\percent} GluCl)---yet confer no predictive advantage for the
+endpoint. The negative claim is therefore narrow: \emph{docking gives no
+confirmable independent predictive contribution and no reliable causal-target
+identification for these endpoints}, not that no target structure exists in the
+descriptors. Because the panel is effectively one-dimensional, per-target attributions
+(SHAP, coefficients) cannot be read as independent mechanism for the endpoint, and
+three controls show the apparent target$\to$outcome mapping does not survive
+(Figure~\ref{fig:ld50_aop}): (i) an AOP
+target-class $\times$ organ-outcome matrix shows naive diagonal dominance that is
+fully explained by the global binding factor---after its removal, matched and
+mismatched cells are indistinguishable (permutation $p=0.58$); (ii) replacing the
+mechanistically relevant target(s) for an outcome with random off-target proteins
+at matched prevalence leaves stratified variance unchanged; (iii) the real target
+fails convergent validity (nuclear-receptor occupancy vs.\ experimental Tox21
+NR-AR $\mathrm{AUC}=0.482$; docking into hERG ranks 42nd of 44 columns for
+predicting an independent hERG endpoint). The \num{92}-descriptor ADMET block
+behaves identically (16 signal axes; its leading general-burden axis correlates
+with LD\textsubscript{50} at \num{0.34}, stronger than any single docking target).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.82\textwidth]{figures/ld50_aop_matrix.png}
+\caption{\textbf{Per-target attributions do not survive controls (System 2).} Physicochemistry-
+controlled partial-correlation matrix of receptor-class engagement vs.\
+organ/pathway outcome. Apparent diagonal structure is an artifact of the global
+binding factor; after its removal, diagonal dominance vanishes ($p=0.58$).}
+\label{fig:ld50_aop}
+\end{figure}
+
+\subsection*{Inverse docking is a weak, non-specific target-fishing tool (System 2)}
+The source study uses inverse docking to propose mechanisms for selected compounds.
+We test this systematically. For \num{208} compounds whose primary target is in the
+panel (\num{567} compound--target pairs from ChEMBL, pChEMBL $\ge6$), is the true
+target ranked near the top of the molecule's 44-score profile? Because the pairs are
+non-independent (a compound has several known targets; some targets recur), we judge
+significance against a \emph{target-frequency-preserving permutation null} and place
+intervals by a \emph{compound-clustered bootstrap}, not a per-pair $t$-test. Retrieval
+is real but weak: mean rank-percentile \num{0.42} versus a frequency-matched null of
+\num{0.46} ($p=2\times10^{-4}$), top-5 hit-rate \SI{20}{\percent} (enrichment
+\num{1.8}$\times$, compound-clustered 95\% CI $[1.5,2.1]$), yet the median true-target
+rank is still \num{18} of \num{44}. Retrieval is strongly uneven across targets (median
+true-target rank from \num{3} for 5-HT$_{2A}$, \num{5.5} for M1 and \num{6} for AChE,
+to \num{31.5} for $\alpha_{2A}$ and \num{43} for M2---the latter the small-pocket size
+artifact); this dispersion, not ambiguity, is why a single summary rank is unhelpful.
+The source study's successful case studies are thus real but unrepresentative. Inverse
+docking is a weak, non-specific hypothesis generator, not a reliable identifier of the
+molecular initiating event---the retrieval-level counterpart of the spectral result:
+the low-dimensional panel does not support stable identification of \num{44} distinct
+mechanisms in these data, so per-target attributions (however numerically stable a
+given model makes them) are not identifiable as mechanism here.
+
+\subsection*{Docking adds little on target-matched \emph{experimental} endpoints
+(System 2)}
+A natural objection is that LD\textsubscript{50} is integrative, so a docking null
+there need not generalize; we test docking against mechanism-matched \emph{experimental}
+labels with equivalence testing (TOST, $\pm0.03$ AUC margin) under both stratified and
+\emph{Bemis--Murcko scaffold-split} CV, with Benjamini--Hochberg correction across
+assays. (i) \textbf{Tox21} (real NR/SR assays; \num{928}-compound overlap):
+docking-only mean $\mathrm{AUC}=\num{0.64}$ vs.\ \num{0.70} for Morgan fingerprints.
+The pooled increment of adding docking to fingerprints is small but not cleanly null under
+either split: stratified $+\num{0.008}$ (95\% CI $[-0.017,0.033]$; TOST $p=\num{0.06}$,
+borderline and \emph{not} formally equivalent at $\pm0.03$, the upper CI exceeding the
+margin), scaffold-split $+\num{0.031}$ ($[-0.003,0.065]$; not equivalent, CI lower bound
+$\approx\!0$)---under the leakage-controlled split the pooled estimate is the larger of the
+two and can be declared neither a gain nor a null. The per-assay picture is
+\emph{split-fragile in both directions} and \emph{no} assay is significant under both splits.
+Under the optimistic stratified split the only BH-significant positive gains are NR-AR
+($+\num{0.090}$) and NR-ER ($+\num{0.065}$)---exactly the two assays whose targets are
+docking-panel members---but both vanish under the leakage-controlled Bemis--Murcko scaffold
+split (NR-AR $p_{\mathrm{BH}}=\num{0.18}$, NR-ER $p_{\mathrm{BH}}=\num{0.68}$), the signature
+of close-analog leakage at panel-member targets rather than genuine docking signal. Under the
+scaffold split the per-assay verdict is dominated by noise of both signs: \num{1} significant
+positive (the non-panel SR-p53 stress assay, $+\num{0.045}$---itself only $+\num{0.030}$ and
+\emph{non}-significant under the stratified split) against \num{2} significant
+\emph{negatives} (SR-HSE $-\num{0.072}$, SR-MMP $-\num{0.035}$), with the two largest positive
+point estimates also failing correction (NR-PPAR-$\gamma$ $p_{\mathrm{BH}}=\num{0.06}$,
+NR-ER-LBD $p_{\mathrm{BH}}=\num{0.13}$). Because no per-assay gain is robust across splits, we draw no per-assay boundary
+from Tox21 and report these gains as split-fragile noise, not as evidence that docking helps
+at panel members. A spanning CI is read as \emph{absence of evidence} for a gain, with the
+equivalence test quantifying how small any gain must be. (ii)
+\textbf{hERG} (ChEMBL CHEMBL240; \num{150} compounds, \num{38} active): increment
+$+\num{0.003}$ (CI spans zero); at this sample size the test is underpowered for an
+equivalence claim, so we report it only as weakly supportive. (Separately, the ADMETlab
+in-silico NR/SR labels reproduce the experimental Tox21 labels at mean
+$\mathrm{AUC}=\num{0.91}$, validating the \emph{labels}---see \S\,``What survives''.)
+
+\subsection*{A near-structure reproducibility ceiling (System 2, exploratory)}
+Why does accuracy sit near $R^2\!\approx\!0.5$? We tested whether this is a
+removable feature deficit. This analysis is \emph{exploratory}---it does not use true
+replicate measurements---and is not load-bearing for the paper's conclusions; we keep it
+brief and flag the inference as suggestive rather than established. (i) \textbf{Near-duplicate reproducibility.} Among \num{534}
+near-identical pairs (Tanimoto $\ge0.99$), the RMS difference in measured
+$-\log\mathrm{LD_{50}}$ is \num{0.70} log. If such pairs were true replicate
+measurements of the same quantity this would imply an aleatoric $\sigma$ of
+$0.70/\sqrt{2}\approx\num{0.50}$ log---close to the best models' error (RMSE
+$\approx\!\num{0.53}$ log). We are careful: Tanimoto-$\ge0.99$ pairs are not
+guaranteed replicates---stereochemistry, salt form or a small real structural change
+can make part of the \num{0.70} log genuine signal---and the two sides may come from
+different sources, so this is best read as an \emph{upper bound on attainable
+reproducibility for near-identical structures}, not a rigorously isolated aleatoric
+floor; a definitive estimate needs true repeated measurements or a hierarchical
+measurement-error model. Read that way, the unexplained variance is at least
+\emph{largely} the dataset's measurement self-inconsistency. (ii) \textbf{Honest
+caveat against over-claiming.} Held-out $R^2$ still rises---modestly---with
+training fraction ($\num{0.30}\!\to\!\num{0.42}\!\to\!\num{0.47}$ at
+$10/35/100\percent$, decelerating) \emph{and} with model capacity (CatBoost depth
+$3\!\to\!10$: $\num{0.42}\!\to\!\num{0.54}$). Accuracy is therefore \emph{not}
+representation- or capacity-invariant; bigger data and models still help, but
+toward the $\approx\!0.5$-log label-noise floor, not past it. (iii) Activity
+cliffs are real but rare ($\sim$\SI{1}{\percent}; median maximum Tanimoto
+\num{0.54}; Figure~\ref{fig:ceiling}). The defensible, bounded claim is thus: on
+this dataset the unexplained variance is dominated by label noise ($\approx$ half a
+log), so returns lie in label quality and chemical coverage rather than
+features---consistent with docking's redundancy---and we make \emph{no} claim of a
+universal accuracy ceiling.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.48\textwidth]{figures/ld50_cliffs.png}\hfill
+\includegraphics[width=0.48\textwidth]{figures/ld50_selective.png}
+\caption{\textbf{A near-structure reproducibility ceiling (System 2).} Left: activity
+cliffs are real but rare ($\sim$\SI{1}{\percent}). Right: error concentration (post-hoc
+oracle, an upper bound by construction; difficulty is only weakly predictable, Spearman
+\num{0.255}). The best model RMSE ($\approx\!\num{0.53}$ log) approaches the
+reproducibility limit for near-identical structures (RMS \num{0.70} log between
+Tanimoto-$\ge0.99$ pairs; an upper bound on attainable reproducibility, not a strictly
+isolated aleatoric floor).}
+\label{fig:ceiling}
+\end{figure}
+
+\subsection*{What survives: a small engagement-selectivity association, and
+validated in-silico labels}
+Two \emph{modest} positives survive, and we are careful not to over-state either.
+First, the only association that persists after controlling physicochemistry
+\emph{and} overall engagement is \emph{engagement selectivity}: selective
+high-affinity binding shows a \emph{small} positive association with lethality
+(partial Spearman $\rho=+0.067$, 95\% bootstrap CI $[0.046,0.086]$---small but
+excluding zero), whereas promiscuity/breadth does not ($\rho=+0.004$, CI
+$[-0.014,0.022]$, null), and total engagement shows an inverted-U with toxicity. We deliberately avoid the term ``binding mode'' (which
+conventionally denotes pose/geometry); this is a property of the \emph{affinity
+profile}, and we make no causal claim. Second---and \emph{separately} from
+docking---the in-silico MIE labels used in AOP narratives are well calibrated to
+experiment: ADMETlab NR/SR probabilities reproduce \emph{experimental} Tox21 at
+mean $\mathrm{AUC}=0.91$ ($n=928$; with a possible ADMETlab train-overlap caveat).
+This validates the \emph{labels}, not the docking panel---we make no claim that the
+panel itself is a validated explanation layer.
+
+
+
+
+\end{document}

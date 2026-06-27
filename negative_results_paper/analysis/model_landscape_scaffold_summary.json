@@ -1,0 +1,123 @@
+{
+  "split": "Bemis-Murcko generic scaffold",
+  "n_scaffold_groups": 2039,
+  "n_butina_clusters": 8150,
+  "n_repeats": 5,
+  "n_folds": 5,
+  "stat_note": "primary = 95% CI; TOST/NB secondary. test_frac=1/N_FOLDS for Nadeau-Bengio.",
+  "models": {
+    "xgb": {
+      "R2_struct_mean": 0.4859403242787945,
+      "R2_struct_ci95": [
+        0.4262464421362795,
+        0.5444524219142051
+      ],
+      "dock_increment_NB": {
+        "mean": -0.011729791300072906,
+        "se": 0.005242398534049106,
+        "ci90": [
+          -0.020698917007720974,
+          -0.0027606655924248356
+        ],
+        "ci95": [
+          -0.0225495700939777,
+          -0.0009100125061681109
+        ],
+        "equivalent_at_margin": false,
+        "positive_significant_95": false
+      },
+      "dock_increment_naive": {
+        "mean": -0.011729791300072906,
+        "se": 0.0019469779372782593,
+        "ci90": [
+          -0.015060840962941302,
+          -0.00839874163720451
+        ],
+        "ci95": [
+          -0.015748156264342998,
+          -0.007711426335802815
+        ],
+        "equivalent_at_margin": true,
+        "positive_significant_95": false
+      },
+      "residue_increment_NB": {
+        "mean": -0.02936215375260699,
+        "se": 0.004286285443024549,
+        "ci90": [
+          -0.036695482706454334,
+          -0.022028824798759644
+        ],
+        "ci95": [
+          -0.03820861211319248,
+          -0.0205156953920215
+        ],
+        "equivalent_at_margin": false,
+        "positive_significant_95": false
+      }
+    },
+    "hgb": {
+      "R2_struct_mean": 0.46960998775179585,
+      "R2_struct_ci95": [
+        0.4156609709892688,
+        0.5273299798766922
+      ],
+      "dock_increment_NB": {
+        "mean": -0.013472650941369908,
+        "se": 0.007812130408369568,
+        "ci90": [
+          -0.026838284862964922,
+          -0.00010701701977489445
+        ],
+        "ci95": [
+          -0.029596095654454382,
+          0.0026507937717145658
+        ],
+        "equivalent_at_margin": false,
+        "positive_significant_95": false
+      },
+      "dock_increment_naive": {
+        "mean": -0.013472650941369908,
+        "se": 0.0029013523961308346,
+        "ci90": [
+          -0.018436522763412434,
+          -0.008508779119327384
+        ],
+        "ci95": [
+          -0.01946074797852035,
+          -0.007484553904219466
+        ],
+        "equivalent_at_margin": true,
+        "positive_significant_95": false
+      },
+      "residue_increment_NB": {
+        "mean": -0.031724970594917294,
+        "se": 0.004789385243694182,
+        "ci90": [
+          -0.03991904398213632,
+          -0.02353089720769827
+        ],
+        "ci95": [
+          -0.04160977591046019,
+          -0.0218401652793744
+        ],
+        "equivalent_at_margin": false,
+        "positive_significant_95": false
+      }
+    }
+  },
+  "train_test_leakage_max_tanimoto": {
+    "scaffold": {
+      "median_max_sim": 0.435,
+      "mean_max_sim": 0.459,
+      "frac_test_with_train_analog_>=0.7": 0.085,
+      "frac_>=0.9": 0.024
+    },
+    "butina": {
+      "median_max_sim": 0.547,
+      "mean_max_sim": 0.534,
+      "frac_test_with_train_analog_>=0.7": 0.072,
+      "frac_>=0.9": 0.001
+    }
+  },
+  "interpretation": "Under the stricter Bemis-Murcko scaffold split the docking increment over the structure baseline remains non-positive (XGBoost dR2=-0.0117, 95% CI [-0.0225,-0.0009]); the no-increment result is not an artifact of Butina-singleton analog leakage. Scaffold split also reduces train/test max-Tanimoto leakage vs Butina (median 0.435 vs 0.547)."
+}

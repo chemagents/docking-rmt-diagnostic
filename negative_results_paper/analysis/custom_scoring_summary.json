@@ -1,0 +1,13 @@
+{
+  "N": 3171,
+  "n_active": 1680,
+  "default_vina_best_dock_AUC": 0.433831760403692,
+  "default_vina_all6_AUC": 0.7614313611687409,
+  "tasktuned_linear_5terms_AUC": 0.725239379213336,
+  "tasktuned_residue_RTE_AUC": 0.7927924363837698,
+  "structure_RDKit2D_AUC": 0.9259703298841029,
+  "structure_plus_tasktuned_RTE_AUC": 0.9209632406305882,
+  "lift_from_tasktuning_over_default": 0.35896067598007786,
+  "gap_to_structure": 0.13317789350033304,
+  "tasktuned_adds_over_structure": -0.005007089253514674
+}

@@ -1,0 +1,400 @@
+{
+  "n_pairs": 567,
+  "n_compounds_with_known_panel_target": 208,
+  "pairs_per_target": {
+    "7wc9": 59,
+    "6cm4": 47,
+    "5tvn": 39,
+    "3rze": 35,
+    "6kux": 34,
+    "5cxv": 30,
+    "7ljd": 29,
+    "8e9y": 26,
+    "4mqs": 26,
+    "5i71": 25,
+    "8pjk": 23,
+    "8ef6": 21,
+    "5va1": 19,
+    "8wty": 17,
+    "4ey7": 13,
+    "3ln1": 13,
+    "4djh": 12,
+    "2z5x": 11,
+    "7ym8": 11,
+    "4n6h": 10,
+    "9eo4": 10,
+    "8yn3": 8,
+    "3kk6": 7,
+    "4iar": 7,
+    "1m2z": 6,
+    "2rh1": 4,
+    "6y1z": 3,
+    "6lqa": 3,
+    "6kpf": 3,
+    "5u09": 3,
+    "3b66": 3,
+    "2vt4": 3,
+    "7kwe": 1,
+    "6pdj": 1,
+    "1xoq": 1,
+    "8fhs": 1,
+    "2ydo": 1,
+    "8xvk": 1,
+    "V1A": 1
+  },
+  "target_meta": {
+    "1m2z": {
+      "gene": "NR3C1",
+      "chembl_targets": [
+        "CHEMBL2034"
+      ],
+      "n_actives_unique_ik": 2689,
+      "n_overlap_our_set": 6
+    },
+    "1pbq": {
+      "gene": "GRIN1",
+      "chembl_targets": [
+        "CHEMBL2015"
+      ],
+      "n_actives_unique_ik": 113,
+      "n_overlap_our_set": 0
+    },
+    "1xoq": {
+      "gene": "PDE4D",
+      "chembl_targets": [
+        "CHEMBL288"
+      ],
+      "n_actives_unique_ik": 919,
+      "n_overlap_our_set": 1
+    },
+    "2rh1": {
+      "gene": "ADRB2",
+      "chembl_targets": [
+        "CHEMBL210"
+      ],
+      "n_actives_unique_ik": 1608,
+      "n_overlap_our_set": 4
+    },
+    "2vt4": {
+      "gene": "ADRB1",
+      "chembl_targets": [
+        "CHEMBL213"
+      ],
+      "n_actives_unique_ik": 1067,
+      "n_overlap_our_set": 3
+    },
+    "2ydo": {
+      "gene": "ADORA2A",
+      "chembl_targets": [
+        "CHEMBL251"
+      ],
+      "n_actives_unique_ik": 5344,
+      "n_overlap_our_set": 1
+    },
+    "2z5x": {
+      "gene": "MAOA",
+      "chembl_targets": [
+        "CHEMBL1951"
+      ],
+      "n_actives_unique_ik": 831,
+      "n_overlap_our_set": 11
+    },
+    "3b66": {
+      "gene": "AR",
+      "chembl_targets": [
+        "CHEMBL1871"
+      ],
+      "n_actives_unique_ik": 2192,
+      "n_overlap_our_set": 3
+    },
+    "3kk6": {
+      "gene": "PTGS1",
+      "chembl_targets": [
+        "CHEMBL221"
+      ],
+      "n_actives_unique_ik": 393,
+      "n_overlap_our_set": 7
+    },
+    "3ln1": {
+      "gene": "PTGS2",
+      "chembl_targets": [
+        "CHEMBL230"
+      ],
+      "n_actives_unique_ik": 2542,
+      "n_overlap_our_set": 13
+    },
+    "3rze": {
+      "gene": "HRH1",
+      "chembl_targets": [
+        "CHEMBL231"
+      ],
+      "n_actives_unique_ik": 1291,
+      "n_overlap_our_set": 35
+    },
+    "4djh": {
+      "gene": "OPRK1",
+      "chembl_targets": [
+        "CHEMBL237"
+      ],
+      "n_actives_unique_ik": 4906,
+      "n_overlap_our_set": 12
+    },
+    "4ey7": {
+      "gene": "ACHE",
+      "chembl_targets": [
+        "CHEMBL220"
+      ],
+      "n_actives_unique_ik": 3142,
+      "n_overlap_our_set": 13
+    },
+    "4iar": {
+      "gene": "HTR1B",
+      "chembl_targets": [
+        "CHEMBL1898"
+      ],
+      "n_actives_unique_ik": 968,
+      "n_overlap_our_set": 7
+    },
+    "4mqs": {
+      "gene": "CHRM2",
+      "chembl_targets": [
+        "CHEMBL211"
+      ],
+      "n_actives_unique_ik": 1714,
+      "n_overlap_our_set": 26
+    },
+    "4n6h": {
+      "gene": "OPRD1",
+      "chembl_targets": [
+        "CHEMBL236"
+      ],
+      "n_actives_unique_ik": 3639,
+      "n_overlap_our_set": 10
+    },
+    "5cxv": {
+      "gene": "CHRM1",
+      "chembl_targets": [
+        "CHEMBL216"
+      ],
+      "n_actives_unique_ik": 1900,
+      "n_overlap_our_set": 30
+    },
+    "5i71": {
+      "gene": "SLC6A4",
+      "chembl_targets": [
+        "CHEMBL228"
+      ],
+      "n_actives_unique_ik": 4387,
+      "n_overlap_our_set": 25
+    },
+    "5tvn": {
+      "gene": "HTR2B",
+      "chembl_targets": [
+        "CHEMBL1833"
+      ],
+      "n_actives_unique_ik": 1745,
+      "n_overlap_our_set": 39
+    },
+    "5u09": {
+      "gene": "CNR1",
+      "chembl_targets": [
+        "CHEMBL218"
+      ],
+      "n_actives_unique_ik": 4476,
+      "n_overlap_our_set": 3
+    },
+    "5va1": {
+      "gene": "KCNH2",
+      "chembl_targets": [
+        "CHEMBL240"
+      ],
+      "n_actives_unique_ik": 2538,
+      "n_overlap_our_set": 19
+    },
+    "6cm4": {
+      "gene": "DRD2",
+      "chembl_targets": [
+        "CHEMBL217"
+      ],
+      "n_actives_unique_ik": 7349,
+      "n_overlap_our_set": 47
+    },
+    "6kpf": {
+      "gene": "CNR2",
+      "chembl_targets": [
+        "CHEMBL253"
+      ],
+      "n_actives_unique_ik": 6399,
+      "n_overlap_our_set": 3
+    },
+    "6kux": {
+      "gene": "ADRA2A",
+      "chembl_targets": [
+        "CHEMBL1867"
+      ],
+      "n_actives_unique_ik": 769,
+      "n_overlap_our_set": 34
+    },
+    "6lqa": {
+      "gene": "SCN5A",
+      "chembl_targets": [
+        "CHEMBL1980"
+      ],
+      "n_actives_unique_ik": 265,
+      "n_overlap_our_set": 3
+    },
+    "6pdj": {
+      "gene": "LCK",
+      "chembl_targets": [
+        "CHEMBL258"
+      ],
+      "n_actives_unique_ik": 1688,
+      "n_overlap_our_set": 1
+    },
+    "6x3x": {
+      "gene": "GABRA1",
+      "chembl_targets": [
+        "CHEMBL1962"
+      ],
+      "n_actives_unique_ik": 339,
+      "n_overlap_our_set": 0
+    },
+    "6y1z": {
+      "gene": "HTR3A",
+      "chembl_targets": [
+        "CHEMBL1899"
+      ],
+      "n_actives_unique_ik": 744,
+      "n_overlap_our_set": 3
+    },
+    "7f8y": {
+      "gene": "CCKAR",
+      "chembl_targets": [
+        "CHEMBL1901"
+      ],
+      "n_actives_unique_ik": 351,
+      "n_overlap_our_set": 0
+    },
+    "7kwe": {
+      "gene": "PDE3A",
+      "chembl_targets": [
+        "CHEMBL241"
+      ],
+      "n_actives_unique_ik": 472,
+      "n_overlap_our_set": 1
+    },
+    "7ljd": {
+      "gene": "DRD1",
+      "chembl_targets": [
+        "CHEMBL2056"
+      ],
+      "n_actives_unique_ik": 1158,
+      "n_overlap_our_set": 29
+    },
+    "7wc9": {
+      "gene": "HTR2A",
+      "chembl_targets": [
+        "CHEMBL224"
+      ],
+      "n_actives_unique_ik": 5225,
+      "n_overlap_our_set": 59
+    },
+    "7xnk": {
+      "gene": "KCNQ1",
+      "chembl_targets": [
+        "CHEMBL1866"
+      ],
+      "n_actives_unique_ik": 10,
+      "n_overlap_our_set": 0
+    },
+    "7ym8": {
+      "gene": "ADRA1A",
+      "chembl_targets": [
+        "CHEMBL229"
+      ],
+      "n_actives_unique_ik": 1730,
+      "n_overlap_our_set": 11
+    },
+    "8e9y": {
+      "gene": "CHRM3",
+      "chembl_targets": [
+        "CHEMBL245"
+      ],
+      "n_actives_unique_ik": 2155,
+      "n_overlap_our_set": 26
+    },
+    "8ef6": {
+      "gene": "OPRM1",
+      "chembl_targets": [
+        "CHEMBL233"
+      ],
+      "n_actives_unique_ik": 5800,
+      "n_overlap_our_set": 21
+    },
+    "8fhs": {
+      "gene": "CACNA1C",
+      "chembl_targets": [
+        "CHEMBL1940"
+      ],
+      "n_actives_unique_ik": 70,
+      "n_overlap_our_set": 1
+    },
+    "8pjk": {
+      "gene": "HTR1A",
+      "chembl_targets": [
+        "CHEMBL214"
+      ],
+      "n_actives_unique_ik": 5156,
+      "n_overlap_our_set": 23
+    },
+    "8st0": {
+      "gene": "CHRNA4",
+      "chembl_targets": [
+        "CHEMBL1882",
+        "CHEMBL4808"
+      ],
+      "n_actives_unique_ik": 85,
+      "n_overlap_our_set": 0
+    },
+    "8wty": {
+      "gene": "SLC6A2",
+      "chembl_targets": [
+        "CHEMBL222"
+      ],
+      "n_actives_unique_ik": 2829,
+      "n_overlap_our_set": 17
+    },
+    "8xvk": {
+      "gene": "EDNRA",
+      "chembl_targets": [
+        "CHEMBL252"
+      ],
+      "n_actives_unique_ik": 1249,
+      "n_overlap_our_set": 1
+    },
+    "8yn3": {
+      "gene": "HRH2",
+      "chembl_targets": [
+        "CHEMBL1941"
+      ],
+      "n_actives_unique_ik": 266,
+      "n_overlap_our_set": 8
+    },
+    "9eo4": {
+      "gene": "SLC6A3",
+      "chembl_targets": [
+        "CHEMBL238"
+      ],
+      "n_actives_unique_ik": 2390,
+      "n_overlap_our_set": 10
+    },
+    "V1A": {
+      "gene": "AVPR1A",
+      "chembl_targets": [
+        "CHEMBL1889"
+      ],
+      "n_actives_unique_ik": 1340,
+      "n_overlap_our_set": 1
+    }
+  }
+}

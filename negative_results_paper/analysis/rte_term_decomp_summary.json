@@ -1,0 +1,49 @@
+{
+  "N": 3171,
+  "n_residue_features": 390,
+  "terms": [
+    "gauss1",
+    "gauss2",
+    "hydrophobic",
+    "repulsion",
+    "hbond"
+  ],
+  "term_variance_share": {
+    "gauss1": 0.07802626271957477,
+    "gauss2": 0.7743855465791017,
+    "hydrophobic": 0.05509605849550195,
+    "repulsion": 0.03398299155823681,
+    "hbond": 0.05850914064758476
+  },
+  "corr_term_vs_sumAll": {
+    "gauss1": 0.9392378485226763,
+    "gauss2": 0.973070523195144,
+    "hydrophobic": 0.7331114394330758,
+    "repulsion": -0.6200509684466436,
+    "hbond": 0.27798619840220384
+  },
+  "corr_term_vs_logP": {
+    "gauss1": -0.20369428733950976,
+    "gauss2": -0.1766550581322631,
+    "hydrophobic": -0.3481644514234741,
+    "repulsion": -0.12577280342162778,
+    "hbond": 0.3863650846937298
+  },
+  "corr_term_vs_heavyatoms": {
+    "gauss1": -0.6145138368818459,
+    "gauss2": -0.6495258554160428,
+    "hydrophobic": -0.5303756866848705,
+    "repulsion": 0.27806477581404404,
+    "hbond": 0.12613027880204747
+  },
+  "corr_term_vs_TPSA": {
+    "gauss1": -0.4699491001707465,
+    "gauss2": -0.5433483513453626,
+    "hydrophobic": -0.2288552067837345,
+    "repulsion": 0.4547817334125634,
+    "hbond": -0.3129585489005728
+  },
+  "corr_sumAll_vs_logP": -0.17995545034106408,
+  "corr_sumAll_vs_heavyatoms": -0.6319632380277477,
+  "interpretation": "gauss1/gauss2/hydrophobic (vdW shape + lipophilic burial) carry the score and track logP/size; hbond is weak and logP-independent -> the potentially-specific polar term cannot lift the rank. logP drives the general binding axis via the hydrophobic-burial term."
+}

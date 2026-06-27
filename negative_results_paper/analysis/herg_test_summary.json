@@ -1,0 +1,32 @@
+{
+  "endpoint": "experimental hERG (ChEMBL CHEMBL240)",
+  "n_chembl_unique_inchikey": 11462,
+  "n_overlap_with_our_set": 150,
+  "n_modelable": 150,
+  "n_active": 38,
+  "AUC": {
+    "dock": {
+      "mean": 0.6920623941276115,
+      "ci95": [
+        0.5443181818181819,
+        0.8998306041784301
+      ]
+    },
+    "fp": {
+      "mean": 0.737557876905703,
+      "ci95": [
+        0.5738636363636364,
+        0.8634669678147938
+      ]
+    },
+    "fp+dock": {
+      "mean": 0.7408808582721627,
+      "ci95": [
+        0.6113636363636363,
+        0.8831098249576509
+      ]
+    }
+  },
+  "dAUC_dock_over_fp_mean": 0.0033229813664596274,
+  "status": "ok"
+}

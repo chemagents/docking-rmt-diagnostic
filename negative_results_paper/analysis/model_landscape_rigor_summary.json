@@ -1,0 +1,102 @@
+{
+  "n_repeats": 5,
+  "n_folds": 5,
+  "margin": 0.02,
+  "stat_unit": "fold; CIs/TOST use Nadeau-Bengio corrected-resampled-t variance (1/n + rho/(1-rho)), rho=test_frac=1/N_FOLDS, for dependent repeated-CV folds",
+  "models": {
+    "xgb": {
+      "R2_struct_mean": 0.5287871039373979,
+      "R2_struct_ci95": [
+        0.49972058287850607,
+        0.5631622145856461
+      ],
+      "dock_increment_TOST_naive": {
+        "mean": -0.007122420523402439,
+        "se": 0.0013757667166972279,
+        "ci90": [
+          -0.009476195145135556,
+          -0.004768645901669322
+        ],
+        "p_tost": 8.795167296178737e-10,
+        "equivalent_at_margin": true
+      },
+      "dock_increment_TOST_NadeauBengio": {
+        "mean": -0.007122420523402439,
+        "se": 0.0037043652527924483,
+        "ci90": [
+          -0.013460152651844196,
+          -0.0007846883949606826
+        ],
+        "p_tost": 0.0009766980308828315,
+        "equivalent_at_margin": true
+      },
+      "residue_increment_TOST_naive": {
+        "mean": -0.03255626786176218,
+        "se": 0.001292602690119763,
+        "ci90": [
+          -0.034767758640730805,
+          -0.03034477708279356
+        ],
+        "p_tost": 0.9999999995681045,
+        "equivalent_at_margin": false
+      },
+      "residue_increment_TOST_NadeauBengio": {
+        "mean": -0.03255626786176218,
+        "se": 0.0034804392582201676,
+        "ci90": [
+          -0.038510889018864326,
+          -0.026601646704660035
+        ],
+        "p_tost": 0.999294780931195,
+        "equivalent_at_margin": false
+      }
+    },
+    "hgb": {
+      "R2_struct_mean": 0.5158474301647128,
+      "R2_struct_ci95": [
+        0.4823809879601225,
+        0.5518787241871266
+      ],
+      "dock_increment_TOST_naive": {
+        "mean": -0.010158366774242991,
+        "se": 0.00203740484838991,
+        "ci90": [
+          -0.013644126218873873,
+          -0.006672607329612109
+        ],
+        "p_tost": 3.195578031858103e-05,
+        "equivalent_at_margin": true
+      },
+      "dock_increment_TOST_NadeauBengio": {
+        "mean": -0.010158366774242991,
+        "se": 0.005485880443717277,
+        "ci90": [
+          -0.01954406131792446,
+          -0.0007726722305615216
+        ],
+        "p_tost": 0.042711892754438166,
+        "equivalent_at_margin": true
+      },
+      "residue_increment_TOST_naive": {
+        "mean": -0.04089332825642395,
+        "se": 0.0022242395255651346,
+        "ci90": [
+          -0.044698739802139585,
+          -0.03708791671070832
+        ],
+        "p_tost": 0.9999999991778062,
+        "equivalent_at_margin": false
+      },
+      "residue_increment_TOST_NadeauBengio": {
+        "mean": -0.04089332825642395,
+        "se": 0.005988948207855454,
+        "ci90": [
+          -0.051139712422749534,
+          -0.030646944090098372
+        ],
+        "p_tost": 0.9990525915054513,
+        "equivalent_at_margin": false
+      }
+    }
+  }
+}

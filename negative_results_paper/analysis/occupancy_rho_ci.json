@@ -1,0 +1,20 @@
+{
+  "N": 12651,
+  "partial_spearman_selective_maxtheta": {
+    "rho": 0.06652721381991673,
+    "ci95": [
+      0.0463768984881373,
+      0.08604594796415341
+    ],
+    "excludes_0": true
+  },
+  "partial_spearman_promiscuity_breadth": {
+    "rho": 0.0040924378672232975,
+    "ci95": [
+      -0.01368359426962661,
+      0.02231736118235494
+    ],
+    "excludes_0": false
+  },
+  "note": "controls physchem (6) AND overall engagement (mean theta); small effect, no causal claim."
+}

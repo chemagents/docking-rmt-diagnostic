@@ -1,0 +1,124 @@
+{
+  "R2": {
+    "fp_struct": {
+      "mean": 0.47357526241731845,
+      "ci95": [
+        0.4476355407783196,
+        0.504524049174568
+      ]
+    },
+    "fp_struct+dock": {
+      "mean": 0.46959442297185316,
+      "ci95": [
+        0.4372369794634051,
+        0.5039108683670135
+      ]
+    },
+    "fp_struct+admet(posctrl)": {
+      "mean": 0.48450247652779554,
+      "ci95": [
+        0.44939663092462856,
+        0.5218060252560357
+      ]
+    },
+    "chemberta": {
+      "mean": 0.451420233054604,
+      "ci95": [
+        0.4118093826552845,
+        0.481569008975155
+      ]
+    },
+    "chemberta+dock": {
+      "mean": 0.45836497497081446,
+      "ci95": [
+        0.4210510252871259,
+        0.4904885853417461
+      ]
+    }
+  },
+  "stat_note": "increment CIs/TOST use Nadeau-Bengio corrected-resampled-t variance (1/n + rho/(1-rho)), rho=test_frac=1/N_FOLDS, for dependent 5x5 repeated-CV folds (matches model_landscape_rigor); *_naive variants kept for reference",
+  "fp_dock_increment_TOST": {
+    "mean": -0.0039808394454652965,
+    "se": 0.0031415150942075386,
+    "ci90": [
+      -0.009355601323909953,
+      0.0013939224329793587
+    ],
+    "p_tost": 1.616856954441767e-05,
+    "equivalent": true,
+    "positive_significant": false
+  },
+  "fp_dock_increment_TOST_naive": {
+    "mean": -0.0039808394454652965,
+    "se": 0.0011667294156143637,
+    "ci90": [
+      -0.00597697589474311,
+      -0.001984702996187483
+    ],
+    "p_tost": 3.6654891802905643e-13,
+    "equivalent": true,
+    "positive_significant": false
+  },
+  "chemberta_dock_increment_TOST": {
+    "mean": 0.006944741916210533,
+    "se": 0.00412191607215748,
+    "ci90": [
+      -0.00010737042653435631,
+      0.013996854258955423
+    ],
+    "p_tost": 0.0020784193931930564,
+    "equivalent": true,
+    "positive_significant": false
+  },
+  "chemberta_dock_increment_TOST_naive": {
+    "mean": 0.006944741916210533,
+    "se": 0.0015308411979134174,
+    "ci90": [
+      0.004325653143513386,
+      0.00956383068890768
+    ],
+    "p_tost": 4.996583627394048e-09,
+    "equivalent": true,
+    "positive_significant": true
+  },
+  "POSITIVE_CONTROL_admet_increment": {
+    "mean": 0.010927214110477049,
+    "se": 0.0045437314850229425,
+    "ci90": [
+      0.0031534253368310445,
+      0.018701002884123054
+    ],
+    "p_tost": 0.028656147524480383,
+    "equivalent": true,
+    "positive_significant": true
+  },
+  "POSITIVE_CONTROL_admet_increment_naive": {
+    "mean": 0.010927214110477049,
+    "se": 0.0016874995093941066,
+    "ci90": [
+      0.00804010143999872,
+      0.013814326780955377
+    ],
+    "p_tost": 8.035326714255012e-06,
+    "equivalent": true,
+    "positive_significant": true
+  },
+  "admet_cols_used": [
+    "logS",
+    "logD",
+    "caco2",
+    "MDCK",
+    "PAMPA",
+    "hia",
+    "f20",
+    "f30",
+    "BBB",
+    "PPB",
+    "logVDss",
+    "Fu",
+    "cl-plasma",
+    "t0.5",
+    "pgp_inh",
+    "pgp_sub"
+  ]
+}

@@ -1,0 +1,71 @@
+{
+  "docking(44)": {
+    "P": 44,
+    "PR_rank": 1.954950368820719,
+    "entropy_rank": 3.6970718138734804,
+    "pc1": 0.6976346528027041
+  },
+  "Morgan_all": {
+    "P": 2048,
+    "PR_rank": 901.155984909334,
+    "entropy_rank": 1328.470632936538,
+    "pc1": 0.0069138319719881025
+  },
+  "Morgan_bitfilter_0.01-0.99": {
+    "P": 635,
+    "PR_rank": 262.4353949627807,
+    "entropy_rank": 392.3782338049667,
+    "pc1": 0.014401721027508058
+  },
+  "Morgan_bitfilter_0.05-0.95": {
+    "P": 105,
+    "PR_rank": 50.093066038734854,
+    "entropy_rank": 69.00561634863223,
+    "pc1": 0.05184802913542967
+  },
+  "Morgan_bitfilter_0.1-0.9": {
+    "P": 47,
+    "PR_rank": 24.30719474308853,
+    "entropy_rank": 32.0965604850549,
+    "pc1": 0.08713580589424048
+  },
+  "RDKit2D": {
+    "P": 213,
+    "PR_rank": 15.027088827800657,
+    "entropy_rank": 43.72304888179598,
+    "pc1": 0.22078900198235163
+  },
+  "_ordering_by_PR_rank": [
+    {
+      "block": "docking(44)",
+      "PR_rank": 2.0,
+      "entropy_rank": 3.7
+    },
+    {
+      "block": "RDKit2D",
+      "PR_rank": 15.0,
+      "entropy_rank": 43.7
+    },
+    {
+      "block": "Morgan_bitfilter_0.1-0.9",
+      "PR_rank": 24.3,
+      "entropy_rank": 32.1
+    },
+    {
+      "block": "Morgan_bitfilter_0.05-0.95",
+      "PR_rank": 50.1,
+      "entropy_rank": 69.0
+    },
+    {
+      "block": "Morgan_bitfilter_0.01-0.99",
+      "PR_rank": 262.4,
+      "entropy_rank": 392.4
+    },
+    {
+      "block": "Morgan_all",
+      "PR_rank": 901.2,
+      "entropy_rank": 1328.5
+    }
+  ],
+  "_interpretation": "docking has the lowest rank under BOTH participation-ratio and entropy metrics; Morgan stays high-rank under every bit-frequency filter -> the ordering is not a metric or feature-filtering artifact."
+}

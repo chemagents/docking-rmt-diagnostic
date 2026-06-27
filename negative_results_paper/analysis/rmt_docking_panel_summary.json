@@ -1,0 +1,46 @@
+{
+  "dataset": "df_final.csv (acute oral LD50, rat)",
+  "N_molecules": 12652,
+  "P_docking_targets": 44,
+  "n_nan_in_raw_docking": 0,
+  "q_aspect_ratio": 0.0034777110338286435,
+  "lambda_plus": 1.1214219526707756,
+  "lambda_minus": 0.8855334693968815,
+  "n_signal_eigs_above_lambda_plus": 3,
+  "n_bulk_in_MP_band": 0,
+  "n_below_lambda_minus": 41,
+  "signal_variance_fraction": 0.8785658965160553,
+  "top8_eigenvalues": [
+    30.140195996588783,
+    7.170602778232873,
+    1.3461006718848072,
+    0.5840713641233766,
+    0.5267926755053411,
+    0.3470192529865097,
+    0.257833952255458,
+    0.24249080420868876
+  ],
+  "pc1_variance_fraction": 0.6850044544679265,
+  "pc1_2_cum": 0.8479726994277643,
+  "pc1_3_cum": 0.8785658965160553,
+  "pc1_5_cum": 0.9038128065076171,
+  "participation_ratio_top5": [
+    39.14477804388122,
+    19.243300496152038,
+    11.648792742312208,
+    11.742750464239188,
+    9.743023736412475
+  ],
+  "effective_dim_entropy": 3.7915406987938187,
+  "participation_ratio_effrank_full": 2.010538222454532,
+  "mean_abs_offdiag_corr": 0.6508478362682918,
+  "median_abs_offdiag_corr": 0.7328803512108791,
+  "abs_corr_PC1_vs_mean_docking": 0.9938385584418924,
+  "spearman_topPCs_vs_neglgLD50": [
+    0.25156063743165147,
+    -0.0931335714691668,
+    -0.1414274046702809,
+    -0.14560327030571166,
+    0.014938684641158675
+  ]
+}

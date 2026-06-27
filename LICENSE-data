@@ -1,0 +1,29 @@
+Creative Commons Attribution 4.0 International (CC-BY 4.0)
+========================================================
+
+The DERIVED DATA bundled in this repository is licensed under the Creative
+Commons Attribution 4.0 International License (CC-BY 4.0).
+
+This covers the processed / derived data files distributed here, including:
+
+  - df_final_v4.csv                         (System-2 antitarget docking master table)
+  - toxicodynamics/data/df_final_admet.csv  (ADMET master variant)
+  - toxicodynamics/data/identifiers.csv, tox21_moleculenet.csv,
+    chemberta_mtr_emb.npy, 44pockets_analysis.csv
+  - toxicodynamics/data/receptors/*.pdbqt   (cleaned receptor panel)
+  - toxicodynamics/mie_analysis/tables/*    (LD50 cliff / selectivity tables)
+  - Activity/**                             (System-1 pesticide RTE features + data)
+  - negative_results_paper/analysis/*.csv, *.npy, *.json
+    (per-experiment provenance artifacts and summaries)
+  - negative_results_paper/figures/*        (rendered figures)
+
+You are free to share and adapt this data for any purpose, provided you give
+appropriate credit by citing the associated manuscript (see CITATION.cff).
+
+Full license text: https://creativecommons.org/licenses/by/4.0/legalcode
+
+NOTE on third-party data: Some bundled receptor structures and docking inputs
+derive from the ld50-antitargets resource (Nikitin et al. 2025) and public PDB
+entries. Third-party datasets that are LINKED rather than redistributed here
+(DOCKSTRING panel; ODDT RF-Score model) retain their original licenses; see
+DOWNLOAD_MANIFEST.md.

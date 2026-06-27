@@ -1,0 +1,61 @@
+{
+  "N": 12651,
+  "P": 44,
+  "q": 0.0034779859299660107,
+  "mp_lambda_plus": 1.1214268889340382,
+  "obs_top5_eig": [
+    32.249779199308605,
+    3.35809993467666,
+    1.3549872035565222,
+    0.9301545040647119,
+    0.6029187779581309
+  ],
+  "obs_eff_rank": 1.8340455747972344,
+  "obs_n_above_MP": 3,
+  "parallel_analysis": {
+    "n_perm": 500,
+    "null_largest_eig_mean": 1.1119085752656759,
+    "null_largest_eig_95pct": 1.1220445715395417,
+    "n_obs_eig_above_largest_null_95pct": 3,
+    "n_obs_eig_above_perrank_null_95pct (Horn)": 3,
+    "note": "Horn's parallel analysis preserves each column marginal exactly."
+  },
+  "lipophilicity_regressed": {
+    "median_col_R2_explained_by_physchem": 0.40112452058406217,
+    "mean_col_R2_explained_by_physchem": 0.38224889866132644,
+    "resid_top5_eig": [
+      30.27997737078538,
+      2.586700089619545,
+      1.5158660086764146,
+      0.8187420909530191,
+      0.6815858820693063
+    ],
+    "resid_pc1_frac": 0.6881813038814859,
+    "obs_pc1_frac": 0.7329495272570137,
+    "resid_eff_rank": 2.0834713840304717,
+    "resid_n_above_MP": 3,
+    "interpretation": "How much of PC1/low-rank is ligand bulk vs residual collinearity."
+  },
+  "bootstrap": {
+    "n_boot": 1000,
+    "eff_rank_mean": 1.8343921058344685,
+    "eff_rank_CI95": [
+      1.8052846901353747,
+      1.8644611824599213
+    ],
+    "pc1_frac_mean": 0.7328838894631277,
+    "pc1_frac_CI95": [
+      0.7265883936158535,
+      0.7391132592884263
+    ],
+    "lambda1_CI95": [
+      31.969889319097568,
+      32.520983408690846
+    ],
+    "n_above_MP_mean": 3.0,
+    "n_above_MP_CI95": [
+      3.0,
+      3.0
+    ]
+  }
+}

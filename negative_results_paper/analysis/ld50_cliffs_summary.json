@@ -1,0 +1,26 @@
+{
+  "figure": "ld50_cliffs.png",
+  "source_tables": "toxicodynamics/mie_analysis/tables/{oof_preds.npz,cliffs.csv,incliff_mask.npy} (make_cliffs.py)",
+  "n_cliff_pairs_shown": 139,
+  "cliff_def": "Tanimoto>=0.85 and |dLD50|>=1 log unit",
+  "compounds_in_cliff": 132,
+  "compounds_in_cliff_pct": 1.04,
+  "oof_R2": {
+    "FP": 0.401,
+    "ChemBERTa": 0.472
+  },
+  "per_model": {
+    "FP": {
+      "actual_dy_median": 1.359,
+      "pred_dy_median": 0.0,
+      "compression_x": 1358582.33,
+      "spearman_pred_vs_actual": -0.011
+    },
+    "ChemBERTa": {
+      "actual_dy_median": 1.359,
+      "pred_dy_median": 0.495,
+      "compression_x": 2.74,
+      "spearman_pred_vs_actual": 0.286
+    }
+  }
+}

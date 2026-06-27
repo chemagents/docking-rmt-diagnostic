@@ -1,0 +1,203 @@
+{
+  "n_targets": 44,
+  "n_compounds_total": 100236,
+  "n_compounds_ge4_targets": 1423,
+  "n_compounds_ge6_targets": 368,
+  "n_compounds_ge8_targets": 212,
+  "pairwise_complete": {
+    "n_targets_used": 30,
+    "n_compounds": 1423,
+    "eff_rank": 9.106601388027462,
+    "pc1_frac": 0.28104978147781584,
+    "mean_abs_offdiag_corr": 0.19803010449655342,
+    "median_abs_offdiag_corr": 0.05710913100361142
+  },
+  "dense_floor_imputed": {
+    "n_compounds": 212,
+    "n_targets": 22,
+    "eff_rank": 10.314600727575487,
+    "pc1_frac": 0.18704130579874081
+  },
+  "comparison": {
+    "our_docking_panel_eff_rank": 2.0,
+    "interpretation": "If experimental affinity fingerprint on the same 44 antitargets is also low-rank, the collapse is intrinsic to target-panel representations, not a docking/non-drug artifact."
+  },
+  "target_meta": {
+    "1m2z": {
+      "gene": "NR3C1",
+      "n_measured_compounds": 3043
+    },
+    "1pbq": {
+      "gene": "GRIN1",
+      "n_measured_compounds": 130
+    },
+    "1xoq": {
+      "gene": "PDE4D",
+      "n_measured_compounds": 1572
+    },
+    "2rh1": {
+      "gene": "ADRB2",
+      "n_measured_compounds": 2151
+    },
+    "2vt4": {
+      "gene": "ADRB1",
+      "n_measured_compounds": 1546
+    },
+    "2ydo": {
+      "gene": "ADORA2A",
+      "n_measured_compounds": 6734
+    },
+    "2z5x": {
+      "gene": "MAOA",
+      "n_measured_compounds": 3193
+    },
+    "3b66": {
+      "gene": "AR",
+      "n_measured_compounds": 2952
+    },
+    "3kk6": {
+      "gene": "PTGS1",
+      "n_measured_compounds": 1666
+    },
+    "3ln1": {
+      "gene": "PTGS2",
+      "n_measured_compounds": 4402
+    },
+    "3rze": {
+      "gene": "HRH1",
+      "n_measured_compounds": 1746
+    },
+    "4djh": {
+      "gene": "OPRK1",
+      "n_measured_compounds": 6326
+    },
+    "4ey7": {
+      "gene": "ACHE",
+      "n_measured_compounds": 6194
+    },
+    "4iar": {
+      "gene": "HTR1B",
+      "n_measured_compounds": 1158
+    },
+    "4mqs": {
+      "gene": "CHRM2",
+      "n_measured_compounds": 2311
+    },
+    "4n6h": {
+      "gene": "OPRD1",
+      "n_measured_compounds": 4894
+    },
+    "5cxv": {
+      "gene": "CHRM1",
+      "n_measured_compounds": 2764
+    },
+    "5i71": {
+      "gene": "SLC6A4",
+      "n_measured_compounds": 5394
+    },
+    "5tvn": {
+      "gene": "HTR2B",
+      "n_measured_compounds": 2162
+    },
+    "5u09": {
+      "gene": "CNR1",
+      "n_measured_compounds": 5891
+    },
+    "5va1": {
+      "gene": "KCNH2",
+      "n_measured_compounds": 11093
+    },
+    "6cm4": {
+      "gene": "DRD2",
+      "n_measured_compounds": 9301
+    },
+    "6kpf": {
+      "gene": "CNR2",
+      "n_measured_compounds": 7900
+    },
+    "6kux": {
+      "gene": "ADRA2A",
+      "n_measured_compounds": 1071
+    },
+    "6lqa": {
+      "gene": "SCN5A",
+      "n_measured_compounds": 1448
+    },
+    "6pdj": {
+      "gene": "LCK",
+      "n_measured_compounds": 2374
+    },
+    "6x3x": {
+      "gene": "GABRA1",
+      "n_measured_compounds": 360
+    },
+    "6y1z": {
+      "gene": "HTR3A",
+      "n_measured_compounds": 1023
+    },
+    "7f8y": {
+      "gene": "CCKAR",
+      "n_measured_compounds": 446
+    },
+    "7kwe": {
+      "gene": "PDE3A",
+      "n_measured_compounds": 726
+    },
+    "7ljd": {
+      "gene": "DRD1",
+      "n_measured_compounds": 1537
+    },
+    "7wc9": {
+      "gene": "HTR2A",
+      "n_measured_compounds": 6168
+    },
+    "7xnk": {
+      "gene": "KCNQ1",
+      "n_measured_compounds": 38
+    },
+    "7ym8": {
+      "gene": "ADRA1A",
+      "n_measured_compounds": 1908
+    },
+    "8e9y": {
+      "gene": "CHRM3",
+      "n_measured_compounds": 2683
+    },
+    "8ef6": {
+      "gene": "OPRM1",
+      "n_measured_compounds": 7387
+    },
+    "8fhs": {
+      "gene": "CACNA1C",
+      "n_measured_compounds": 238
+    },
+    "8pjk": {
+      "gene": "HTR1A",
+      "n_measured_compounds": 5841
+    },
+    "8st0": {
+      "gene": "CHRNA4",
+      "n_measured_compounds": 103
+    },
+    "8wty": {
+      "gene": "SLC6A2",
+      "n_measured_compounds": 3735
+    },
+    "8xvk": {
+      "gene": "EDNRA",
+      "n_measured_compounds": 1539
+    },
+    "8yn3": {
+      "gene": "HRH2",
+      "n_measured_compounds": 627
+    },
+    "9eo4": {
+      "gene": "SLC6A3",
+      "n_measured_compounds": 3441
+    },
+    "V1A": {
+      "gene": "AVPR1A",
+      "n_measured_compounds": 1566
+    }
+  }
+}

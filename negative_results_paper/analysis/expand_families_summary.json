@@ -1,0 +1,17 @@
+{
+  "n_targets": 22,
+  "experimental": {
+    "within_family_mean_abscorr": 0.5384654373932621,
+    "between_family_mean_abscorr": 0.301932756518016,
+    "resolution_ratio": 1.7833952288019883,
+    "n_within_pairs": 23,
+    "n_between_pairs": 208
+  },
+  "docking": {
+    "within_family_mean_abscorr": 0.7544900166520216,
+    "between_family_mean_abscorr": 0.6888883971484769,
+    "resolution_ratio": 1.0952282253193553
+  },
+  "does_docking_recover_target_relationships": -0.2081567325254218,
+  "interpretation": "experimental within>>between (families resolved); docking within\u2248between (no family structure); low corr(exp,dock offdiag) => docking does not even recover which targets are pharmacologically related."
+}

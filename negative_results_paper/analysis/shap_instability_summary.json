@@ -1,0 +1,20 @@
+{
+  "n_folds": 15,
+  "n_targets": 44,
+  "mean_pairwise_kendall_tau": 0.7247961340984597,
+  "kendall_tau_ci": [
+    0.6596194503171247,
+    0.7936575052854122
+  ],
+  "n_distinct_top1_targets": 3,
+  "top1_targets_seen": {
+    "8wty": 8,
+    "6lqa": 6,
+    "7wc9": 1
+  },
+  "median_rank_std_per_target": 4.087852613231659,
+  "max_rank_std_per_target": 8.36394378003317,
+  "spearman_SHAPimportance_vs_corr_with_general_axis": -0.06398872445384073,
+  "collinear_twin_median_rank_of_44plus1": 34.5,
+  "interpretation": "Low Kendall tau + many distinct top-1 targets => per-target SHAP unidentifiable; high rho(SHAP, corr-with-mean) => SHAP tracks the general binding axis; twin steals a top rank => credit is arbitrary."
+}

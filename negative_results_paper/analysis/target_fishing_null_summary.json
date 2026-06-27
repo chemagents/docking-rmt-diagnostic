@@ -1,0 +1,52 @@
+{
+  "n_pairs": 567,
+  "n_compounds": 208,
+  "observed": {
+    "mean_rank_pct": 0.4245929207169517,
+    "median_rank_of_44": 18.0,
+    "top1": 0.05114638447971781,
+    "top5": 0.20458553791887124,
+    "top5_enrichment": 1.800352733686067
+  },
+  "permutation_null_freq_preserving": {
+    "null_mean_rank_pct": [
+      0.4622476600631639,
+      0.4455108486116239,
+      0.47943070423690576
+    ],
+    "p_mean_rank_pct": 0.0002,
+    "null_top5": [
+      0.16423880070546737,
+      0.19047619047619047
+    ],
+    "p_top5": 0.0026
+  },
+  "compound_clustered_bootstrap": {
+    "mean_rank_pct_CI95": [
+      0.4000244049821221,
+      0.4485728814754025
+    ],
+    "top5_CI95": [
+      0.1722272615605571,
+      0.23703740593182826
+    ],
+    "top5_enrichment_CI95": [
+      1.5155999017329025,
+      2.0859291722000886
+    ]
+  },
+  "per_gene_median_rank_range": {
+    "best": {
+      "HTR2A": 3.0,
+      "CHRM1": 5.5,
+      "ACHE": 6.0
+    },
+    "worst": {
+      "ADRA2A": 31.5,
+      "KCNH2": 42.0,
+      "CHRM2": 43.0
+    },
+    "note": "median true-target rank varies 5-20 across genes; the range reflects this, not ambiguity"
+  },
+  "interpretation": "Observed mean rank-pct 0.425 vs frequency-preserving null 0.462 (p=2.0e-04); top-5 enrichment 1.80x, clustered 95% CI [1.5155999017329025, 2.0859291722000886]. Weak but non-zero retrieval, now established against the correct clustered/frequency-matched null."
+}

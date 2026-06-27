@@ -1,0 +1,52 @@
+{
+  "n_folds": 5,
+  "n_signal_modes_per_fold": [
+    3,
+    3,
+    3,
+    3,
+    3
+  ],
+  "R2_struct": {
+    "mean": 0.5102556241761272,
+    "std": 0.030882538828935734
+  },
+  "R2_dock_raw": {
+    "mean": 0.21089198519711916,
+    "std": 0.02259523480930663
+  },
+  "R2_dock_rmt": {
+    "mean": 0.11899080283994241,
+    "std": 0.03467610652418639
+  },
+  "R2_struct+dock_raw": {
+    "mean": 0.5045131878558293,
+    "std": 0.029939675295124275
+  },
+  "R2_struct+dock_rmt": {
+    "mean": 0.5072594872729357,
+    "std": 0.02813331801129013
+  },
+  "R2_struct+dock_shuf": {
+    "mean": 0.4122203748704966,
+    "std": 0.049197981774744506
+  },
+  "dR2_struct+dock_raw_over_struct": {
+    "mean": -0.005742436320297939,
+    "std": 0.007027431613563112,
+    "n_positive_folds": 1,
+    "n_folds": 5
+  },
+  "dR2_struct+dock_rmt_over_struct": {
+    "mean": -0.002996136903191604,
+    "std": 0.00522747238324411,
+    "n_positive_folds": 1,
+    "n_folds": 5
+  },
+  "dR2_struct+dock_shuf_over_struct": {
+    "mean": -0.09803524930563065,
+    "std": 0.026035631141118794,
+    "n_positive_folds": 0,
+    "n_folds": 5
+  }
+}

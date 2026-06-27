@@ -1,0 +1,32 @@
+{
+  "figure": "ld50_selective.png",
+  "source_table": "toxicodynamics/mie_analysis/tables/selective_curves.csv (make_selective.py)",
+  "scores": [
+    "difficulty (mech+AD)",
+    "isolation (1-maxsim)",
+    "reactivity+CYP",
+    "random",
+    "ORACLE |resid|"
+  ],
+  "R2_at_70pct_coverage": {
+    "difficulty (mech+AD)": 0.453,
+    "isolation (1-maxsim)": 0.501,
+    "reactivity+CYP": 0.481,
+    "random": 0.475,
+    "ORACLE |resid|": 0.795
+  },
+  "R2_at_80pct_coverage": {
+    "difficulty (mech+AD)": 0.462,
+    "isolation (1-maxsim)": 0.5,
+    "reactivity+CYP": 0.474,
+    "random": 0.473,
+    "ORACLE |resid|": 0.725
+  },
+  "R2_at_full_coverage": {
+    "difficulty (mech+AD)": 0.472,
+    "isolation (1-maxsim)": 0.472,
+    "reactivity+CYP": 0.472,
+    "random": 0.472,
+    "ORACLE |resid|": 0.472
+  }
+}

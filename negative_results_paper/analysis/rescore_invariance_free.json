@@ -1,0 +1,31 @@
+{
+  "n_targets": 47,
+  "N": 12651,
+  "panels": {
+    "sum_Vina_total": {
+      "eff_rank": 2.3015591754112794,
+      "pc1_frac": 0.5894224150504147
+    },
+    "mean": {
+      "eff_rank": 2.3015591754112803,
+      "pc1_frac": 0.5894224150504145
+    },
+    "min_best_residue": {
+      "eff_rank": 6.0515415872697105,
+      "pc1_frac": 0.39219303981927245
+    },
+    "top5_sum": {
+      "eff_rank": 2.2796651273680877,
+      "pc1_frac": 0.6575166580320178
+    }
+  },
+  "cross_aggregation_PC1_abs_corr": {
+    "sum_Vina_total__vs__mean": 0.9999999999999998,
+    "sum_Vina_total__vs__min_best_residue": 0.7376177340877941,
+    "sum_Vina_total__vs__top5_sum": 0.8544986936766197,
+    "mean__vs__min_best_residue": 0.7376177340820255,
+    "mean__vs__top5_sum": 0.8544986936688942,
+    "min_best_residue__vs__top5_sum": 0.9538294346650392
+  },
+  "min_cross_aggregation_PC1_corr": 0.7376177340820255
+}

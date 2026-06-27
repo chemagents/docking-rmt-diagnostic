@@ -1,0 +1,74 @@
+{
+  "n_targets": 6,
+  "median_spearman_dock_vs_pexp": -0.23547116712926408,
+  "median_enrichment_AUC": 0.5960884353741497,
+  "per_target": {
+    "3rze": {
+      "gene": "H1/HRH1",
+      "n": 73,
+      "spearman_dock_vs_pexp": 0.45143126083039337,
+      "pearson": 0.4600879362892973,
+      "enrichment_AUC_actives": 0.28303303303303307,
+      "pexp_range": [
+        5.01,
+        10.06
+      ]
+    },
+    "5va1": {
+      "gene": "hERG/KCNH2",
+      "n": 42,
+      "spearman_dock_vs_pexp": -0.2408203093265256,
+      "pearson": -0.21917169442971435,
+      "enrichment_AUC_actives": 0.5532879818594105,
+      "pexp_range": [
+        4.7,
+        8.57
+      ]
+    },
+    "6cm4": {
+      "gene": "D2/DRD2",
+      "n": 74,
+      "spearman_dock_vs_pexp": -0.2808924703182156,
+      "pearson": -0.279226811179854,
+      "enrichment_AUC_actives": 0.6734842951059168,
+      "pexp_range": [
+        5.06,
+        11.0
+      ]
+    },
+    "7wc9": {
+      "gene": "5-HT2A/HTR2A",
+      "n": 73,
+      "spearman_dock_vs_pexp": -0.2371662854086515,
+      "pearson": -0.2190924718517809,
+      "enrichment_AUC_actives": 0.6388888888888888,
+      "pexp_range": [
+        5.31,
+        10.65
+      ]
+    },
+    "7ym8": {
+      "gene": "a1A/ADRA1A",
+      "n": 66,
+      "spearman_dock_vs_pexp": 0.10716075214957634,
+      "pearson": 0.11344407488096403,
+      "enrichment_AUC_actives": 0.4444444444444444,
+      "pexp_range": [
+        5.0,
+        10.44
+      ]
+    },
+    "8pjk": {
+      "gene": "5-HT1A/HTR1A",
+      "n": 72,
+      "spearman_dock_vs_pexp": -0.23377604884987666,
+      "pearson": -0.1817196164471981,
+      "enrichment_AUC_actives": 0.7160493827160493,
+      "pexp_range": [
+        5.43,
+        9.92
+      ]
+    }
+  },
+  "interpretation": "Docking shows weak-but-real per-target discrimination of experimental binders (median Spearman -0.24 of dock vs pChEMBL, median enrichment AUC 0.60); the same docking that has this minimal validity nonetheless produces a rank-~2 panel, so the collapse is not an artefact of non-discriminating docking. Validity is itself modest, consistent with the general-binding axis dominating."
+}

@@ -1,0 +1,86 @@
+{
+  "xgb:struct": {
+    "mean": 0.5250272663605886,
+    "std": 0.025267669359164927
+  },
+  "xgb:dock47_only": {
+    "mean": 0.24005665561049994,
+    "std": 0.03540795870310885
+  },
+  "xgb:residueSVD_only": {
+    "mean": -0.03960508436746881,
+    "std": 0.0038018330029984115
+  },
+  "xgb:struct+dock47": {
+    "mean": 0.5170155367582587,
+    "std": 0.017562880090389674
+  },
+  "xgb:struct+residueSVD": {
+    "mean": 0.4930813288018518,
+    "std": 0.027819856463331197
+  },
+  "xgb:struct+dock47+residueSVD": {
+    "mean": 0.4947186499202278,
+    "std": 0.02269611494686425
+  },
+  "hgb:struct": {
+    "mean": 0.5174221777976278,
+    "std": 0.028580361800277083
+  },
+  "hgb:dock47_only": {
+    "mean": 0.22978254783942198,
+    "std": 0.0316324801746769
+  },
+  "hgb:residueSVD_only": {
+    "mean": -0.0037303425866700214,
+    "std": 0.003692908164725978
+  },
+  "hgb:struct+dock47": {
+    "mean": 0.5052683301284119,
+    "std": 0.025103214262609756
+  },
+  "hgb:struct+residueSVD": {
+    "mean": 0.47240360303436957,
+    "std": 0.028947891126343744
+  },
+  "hgb:struct+dock47+residueSVD": {
+    "mean": 0.4762152801346405,
+    "std": 0.02603645658001947
+  },
+  "dR2_xgb:struct+dock47": {
+    "mean": -0.008011729602329964,
+    "std": 0.009267330100434313,
+    "n_pos_folds": 1,
+    "n_folds": 5
+  },
+  "dR2_xgb:struct+residueSVD": {
+    "mean": -0.03194593755873685,
+    "std": 0.009386972547407854,
+    "n_pos_folds": 0,
+    "n_folds": 5
+  },
+  "dR2_xgb:struct+dock47+residueSVD": {
+    "mean": -0.030308616440360737,
+    "std": 0.008316648058963682,
+    "n_pos_folds": 0,
+    "n_folds": 5
+  },
+  "dR2_hgb:struct+dock47": {
+    "mean": -0.0121538476692159,
+    "std": 0.010326949660318628,
+    "n_pos_folds": 1,
+    "n_folds": 5
+  },
+  "dR2_hgb:struct+residueSVD": {
+    "mean": -0.04501857476325823,
+    "std": 0.013304579983762247,
+    "n_pos_folds": 0,
+    "n_folds": 5
+  },
+  "dR2_hgb:struct+dock47+residueSVD": {
+    "mean": -0.04120689766298724,
+    "std": 0.010687484934825669,
+    "n_pos_folds": 0,
+    "n_folds": 5
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "system1": {
+    "label": "System1_RTE_390",
+    "N": 3171,
+    "P": 151,
+    "q": 0.0476,
+    "lambda_plus": 1.484,
+    "lambda_minus": 0.611,
+    "n_signal_above_lp": 22,
+    "n_noise_bulk": 21,
+    "n_redundant_below_lm": 108,
+    "var_signal_pct": 78.1,
+    "pc1_pct": 12.6,
+    "participation_ratio_eff_dim": 20.93,
+    "check_sum": 151
+  },
+  "system2": {
+    "label": "System2_docking_44",
+    "N": 12651,
+    "P": 44,
+    "q": 0.0035,
+    "lambda_plus": 1.121,
+    "lambda_minus": 0.886,
+    "n_signal_above_lp": 3,
+    "n_noise_bulk": 1,
+    "n_redundant_below_lm": 40,
+    "var_signal_pct": 84.0,
+    "pc1_pct": 73.3,
+    "participation_ratio_eff_dim": 1.83,
+    "check_sum": 44
+  }
+}

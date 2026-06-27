@@ -1,0 +1,55 @@
+{
+  "n_pairs": 567,
+  "n_compounds": 208,
+  "n_targets_represented": 39,
+  "raw_docking": {
+    "mean_rank_pct": 0.4245929207169517,
+    "median_rank_pct": 0.3953488372093023,
+    "median_rank_of_true_target_out_of_44": 18.0,
+    "top1": 0.05114638447971781,
+    "top3": 0.13932980599647266,
+    "top5": 0.20458553791887124,
+    "expected_top5_if_random": 0.11363636363636363,
+    "p_vs_uniform0.5": 8.719370779341777e-09,
+    "t_stat": -5.841747344951054
+  },
+  "column_standardized": {
+    "mean_rank_pct": 0.45453426848775685,
+    "median_rank_pct": 0.4418604651162791,
+    "median_rank_of_true_target_out_of_44": 20.0,
+    "top1": 0.05114638447971781,
+    "top3": 0.1111111111111111,
+    "top5": 0.15520282186948853,
+    "expected_top5_if_random": 0.11363636363636363,
+    "p_vs_uniform0.5": 0.0002629473246498739,
+    "t_stat": -3.672517867945473
+  },
+  "enrichment_factor_top5_raw": 1.800352733686067,
+  "enrichment_factor_top5_std": 1.3657848324514992,
+  "case_studies_by_gene": {
+    "ACHE": {
+      "n": 13,
+      "median_rank_of_true_target": 6.0
+    },
+    "CHRM1": {
+      "n": 30,
+      "median_rank_of_true_target": 5.5
+    },
+    "SLC6A4": {
+      "n": 25,
+      "median_rank_of_true_target": 9.0
+    },
+    "CNR1": {
+      "n": 3,
+      "median_rank_of_true_target": 10.0
+    },
+    "DRD2": {
+      "n": 47,
+      "median_rank_of_true_target": 17.0
+    },
+    "CNR2": {
+      "n": 3,
+      "median_rank_of_true_target": 2.0
+    }
+  }
+}

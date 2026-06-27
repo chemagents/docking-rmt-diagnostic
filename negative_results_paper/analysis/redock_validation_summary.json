@@ -1,0 +1,317 @@
+{
+  "n_attempted": 47,
+  "n_redocked": 40,
+  "median_rmsd": 1.091825,
+  "frac_rmsd_below_2A": 0.575,
+  "frac_rmsd_below_3A": 0.775,
+  "results": [
+    {
+      "pdb": "1m2z",
+      "status": "ok",
+      "ligand": "DEX",
+      "rmsd": 0.251995,
+      "vina_affinity": -12.186
+    },
+    {
+      "pdb": "1pbq",
+      "status": "ok",
+      "ligand": "DK1",
+      "rmsd": 0.499969,
+      "vina_affinity": -8.466
+    },
+    {
+      "pdb": "1xoq",
+      "status": "ok",
+      "ligand": "ROF",
+      "rmsd": 0.617643,
+      "vina_affinity": -9.495
+    },
+    {
+      "pdb": "2rh1",
+      "status": "ok",
+      "ligand": "CAU",
+      "rmsd": 1.07755,
+      "vina_affinity": -10.003
+    },
+    {
+      "pdb": "2vt4",
+      "status": "ok",
+      "ligand": "SOG",
+      "rmsd": 2.12586,
+      "vina_affinity": -6.639
+    },
+    {
+      "pdb": "2ydo",
+      "status": "ok",
+      "ligand": "ADN",
+      "rmsd": 0.629507,
+      "vina_affinity": -7.606
+    },
+    {
+      "pdb": "2z5x",
+      "status": "ok",
+      "ligand": "FAD",
+      "rmsd": 2.29574,
+      "vina_affinity": -10.11
+    },
+    {
+      "pdb": "3b66",
+      "status": "ok",
+      "ligand": "B66",
+      "rmsd": 0.301366,
+      "vina_affinity": -10.757
+    },
+    {
+      "pdb": "3kk6",
+      "status": "ok",
+      "ligand": "CEL",
+      "rmsd": 0.724578,
+      "vina_affinity": -10.322
+    },
+    {
+      "pdb": "3ln1",
+      "status": "ok",
+      "ligand": "CEL",
+      "rmsd": 0.767239,
+      "vina_affinity": -12.322
+    },
+    {
+      "pdb": "3rze",
+      "status": "ok",
+      "ligand": "5EH",
+      "rmsd": 0.384673,
+      "vina_affinity": -11.572
+    },
+    {
+      "pdb": "4djh",
+      "status": "ok",
+      "ligand": "JDC",
+      "rmsd": 0.389321,
+      "vina_affinity": -10.999
+    },
+    {
+      "pdb": "4ey7",
+      "status": "ok",
+      "ligand": "E20",
+      "rmsd": 0.373488,
+      "vina_affinity": -12.149
+    },
+    {
+      "pdb": "4iar",
+      "status": "ok",
+      "ligand": "ERM",
+      "rmsd": 0.29301,
+      "vina_affinity": -14.334
+    },
+    {
+      "pdb": "4mqs",
+      "status": "ok",
+      "ligand": "IXO",
+      "rmsd": Infinity,
+      "vina_affinity": -7.293
+    },
+    {
+      "pdb": "4n6h",
+      "status": "ok",
+      "ligand": "EJ4",
+      "rmsd": 0.174706,
+      "vina_affinity": -11.523
+    },
+    {
+      "pdb": "5cxv",
+      "status": "ok",
+      "ligand": "0HK",
+      "rmsd": Infinity,
+      "vina_affinity": -10.031
+    },
+    {
+      "pdb": "5i71",
+      "status": "ok",
+      "ligand": "68P",
+      "rmsd": 0.998895,
+      "vina_affinity": -9.265
+    },
+    {
+      "pdb": "5tvn",
+      "status": "ok",
+      "ligand": "7LD",
+      "rmsd": 0.661442,
+      "vina_affinity": -9.741
+    },
+    {
+      "pdb": "5u09",
+      "status": "ok",
+      "ligand": "7DY",
+      "rmsd": 4.32393,
+      "vina_affinity": -11.718
+    },
+    {
+      "pdb": "5va1",
+      "status": "no_druglike_ligand"
+    },
+    {
+      "pdb": "6cm4",
+      "status": "ok",
+      "ligand": "8NU",
+      "rmsd": 2.35581,
+      "vina_affinity": -12.649
+    },
+    {
+      "pdb": "6itm",
+      "status": "no_druglike_ligand"
+    },
+    {
+      "pdb": "6kpf",
+      "status": "ok",
+      "ligand": "E3R",
+      "rmsd": 0.941289,
+      "vina_affinity": -11.136
+    },
+    {
+      "pdb": "6kux",
+      "status": "ok",
+      "ligand": "E3F",
+      "rmsd": 1.6074,
+      "vina_affinity": -9.453
+    },
+    {
+      "pdb": "6lqa",
+      "status": "ok",
+      "ligand": "QDN",
+      "rmsd": 10.6302,
+      "vina_affinity": -8.227
+    },
+    {
+      "pdb": "6pdj",
+      "status": "ok",
+      "ligand": "ODJ",
+      "rmsd": 1.89716,
+      "vina_affinity": -12.624
+    },
+    {
+      "pdb": "6x3x",
+      "status": "ok",
+      "ligand": "DZP",
+      "rmsd": 0.368875,
+      "vina_affinity": -10.316
+    },
+    {
+      "pdb": "6y1z",
+      "status": "ok",
+      "ligand": "O7B",
+      "rmsd": 3.46884,
+      "vina_affinity": -11.812
+    },
+    {
+      "pdb": "7f8y",
+      "status": "ok",
+      "ligand": "1OZ",
+      "rmsd": 1.1061,
+      "vina_affinity": -12.29
+    },
+    {
+      "pdb": "7kwe",
+      "status": "ok",
+      "ligand": "X5M",
+      "rmsd": 2.37326,
+      "vina_affinity": -7.91
+    },
+    {
+      "pdb": "7ljd",
+      "status": "ok",
+      "ligand": "LDP",
+      "rmsd": 2.16086,
+      "vina_affinity": -5.925
+    },
+    {
+      "pdb": "7wc9",
+      "status": "ok",
+      "ligand": "93F",
+      "rmsd": 2.04759,
+      "vina_affinity": -11.294
+    },
+    {
+      "pdb": "7xnk",
+      "status": "ok",
+      "ligand": "I0S",
+      "rmsd": 0.454145,
+      "vina_affinity": -9.438
+    },
+    {
+      "pdb": "7ym8",
+      "status": "ok",
+      "ligand": "J5C",
+      "rmsd": 2.39651,
+      "vina_affinity": -8.878
+    },
+    {
+      "pdb": "8e9y",
+      "status": "ok",
+      "ligand": "WE9",
+      "rmsd": 0.358847,
+      "vina_affinity": -11.452
+    },
+    {
+      "pdb": "8ef6",
+      "status": "ok",
+      "ligand": "MOI",
+      "rmsd": 4.79016,
+      "vina_affinity": -7.904
+    },
+    {
+      "pdb": "8fhs",
+      "status": "ok",
+      "ligand": "WG6",
+      "rmsd": 10.6954,
+      "vina_affinity": -8.358
+    },
+    {
+      "pdb": "8pjk",
+      "status": "ok",
+      "ligand": "ZL9",
+      "rmsd": 11.1876,
+      "vina_affinity": -8.4
+    },
+    {
+      "pdb": "8pm6",
+      "status": "no_druglike_ligand"
+    },
+    {
+      "pdb": "8st0",
+      "status": "ok",
+      "ligand": "ACH",
+      "rmsd": Infinity,
+      "vina_affinity": -4.76
+    },
+    {
+      "pdb": "8wty",
+      "status": "ok",
+      "ligand": "XEF",
+      "rmsd": 2.16379,
+      "vina_affinity": -12.021
+    },
+    {
+      "pdb": "8xvk",
+      "status": "download_failed:HTTP Error 404: Not Found"
+    },
+    {
+      "pdb": "8yn3",
+      "status": "no_druglike_ligand"
+    },
+    {
+      "pdb": "9eo4",
+      "status": "ok",
+      "ligand": "COC",
+      "rmsd": 0.611201,
+      "vina_affinity": -9.019
+    },
+    {
+      "pdb": "9fzj",
+      "status": "no_druglike_ligand"
+    },
+    {
+      "pdb": "9uwl",
+      "status": "download_failed:HTTP Error 404: Not Found"
+    }
+  ]
+}

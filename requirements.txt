@@ -1,0 +1,29 @@
+# Hand-built minimal requirements for the docking-RMT diagnostic analysis.
+# Exact pins taken from the validated conda env `toxic_agent_conda_env`
+# (Python 3.9). The full, byte-for-byte conda environment is in environment.yml
+# (preferred: `conda env create -f environment.yml`). Use this file for a pip
+# install when conda is unavailable.
+
+# --- core numerical / ML stack (required for the headline RMT diagnostics) ---
+numpy==2.0.2
+pandas==2.3.1
+scipy==1.13.1
+scikit-learn==1.6.1
+xgboost==2.1.4
+matplotlib==3.9.4
+
+# --- cheminformatics ---
+rdkit==2025.3.4          # PyPI package name is `rdkit` (conda-forge build 2025.03.4)
+
+# --- used by secondary / robustness scripts ---
+catboost==1.2.10         # make_cliffs.py / make_selective.py (LD50 cliff ceiling)
+statsmodels==0.14.6      # noise/assay robustness
+seaborn==0.13.2
+joblib==1.5.1
+tqdm==4.67.1
+
+# --- OPTIONAL (secondary checks; not needed for the headline numbers) ---
+# torch==2.7.1           # only for the D-MPNN secondary check (dmpnn_identical_folds.py)
+# torchvision==0.22.1
+# chemprop              # D-MPNN implementation (secondary check; install separately if desired)
+# oddt==0.7             # only for RF-Score ML rescoring (needs external RFScore_v1 pickle; see DOWNLOAD_MANIFEST.md)

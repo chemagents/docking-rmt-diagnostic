@@ -1,0 +1,27 @@
+{
+  "pooled": {
+    "P": 7168,
+    "q": 0.5665955260453719,
+    "lambda_plus": 3.072046323707483,
+    "n_signal": 384,
+    "n_below_minus": 4127,
+    "signal_var_frac": 0.7830416560173035,
+    "pc1_frac": 0.06414278596639633,
+    "eff_rank_PR": 97.50910949707031,
+    "top5_eig": [
+      459.7751770019531,
+      284.5822448730469,
+      223.48745727539062,
+      168.50743103027344,
+      139.27578735351562
+    ],
+    "N": 12651,
+    "n_proteins": 47,
+    "n_residues_total_raw": 7205,
+    "n_residues_kept": 7168
+  },
+  "per_protein_n": 47,
+  "per_protein_median_eff_rank": 17.905474368672717,
+  "per_protein_median_n_signal": 24.0,
+  "per_protein_median_pc1_frac": 0.1533390464288421
+}
